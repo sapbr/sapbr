@@ -181,7 +181,7 @@ body.mode-sn .sn-only { display: table-cell; }
     <div class="field"><label for="pIbsUf"><span data-i18n="ibsUf">IBS UF (%)</span> <span class="badge" id="bOf2" hidden>RFB</span></label><input id="pIbsUf" class="n" inputmode="decimal"></div>
     <div class="field"><label for="pIbsMun"><span data-i18n="ibsMun">IBS Mun. (%)</span> <span class="badge" id="bOf3" hidden>RFB</span></label><input id="pIbsMun" class="n" inputmode="decimal"></div>
     <div class="field"><label for="pIs" data-i18n="isLbl">IS ad valorem (%)</label><input id="pIs" class="n" inputmode="decimal"></div>
-    <div class="field"><label for="pMk" data-i18n="markup">Markup de venda (%)</label><input id="pMk" class="n" inputmode="decimal"></div>
+    <div class="field"><label for="pMk" class="tip" data-i18n="markup" data-i18n-tip="markupT">Markup de venda (%)</label><input id="pMk" class="n" inputmode="decimal" data-i18n-tip="markupT"></div>
     <div class="field flags">
       <label class="chk"><input type="checkbox" id="fExcl"> <span data-i18n="fExcl">Excluir ICMS da base do PIS/COFINS (Tema 69)</span></label>
       <label class="chk" id="fStatWrap"><input type="checkbox" id="fStat"> <span data-i18n="fStat">CBS/IBS estatístico em 2026 (não soma ao total)</span></label>
@@ -273,7 +273,7 @@ const I18N = {
   pt: {
     docTitle: "Calculadora da Reforma Tributária", title: "Calculadora da Reforma Tributária",
     lead: "Simula CBS, IBS e Imposto Seletivo produto a produto com as tabelas e fórmulas oficiais da Receita Federal, no regime regular ou no Simples Nacional.",
-    restore: "Restaurar exemplo", clear: "Limpar produtos", csv: "Copiar CSV", markup: "Markup de venda (%)",
+    restore: "Restaurar exemplo", clear: "Limpar produtos", csv: "Copiar CSV", markup: "Markup de venda (%)", markupT: "Usado só nos produtos com o Valor unit. venda em branco: valor unit. venda = valor unit. compra × (1 + markup ÷ 100). Exemplo: 5 = 5% sobre o custo; 0 = venda igual ao custo. O custo já tem ICMS, PIS e COFINS embutidos. Se o Valor unit. venda estiver preenchido, o markup é ignorado.",
     regimeLbl: "Regime de tributação", regRR: "Regime regular", regSN: "Simples Nacional", ano: "Ano do fato gerador",
     ibsUf: "IBS UF (%)", ibsMun: "IBS Mun. (%)", isLbl: "IS ad valorem (%)",
     snTitle: "Simples Nacional", snSub: "Alíquotas efetivas do PGDAS-D por anexo, em pontos percentuais.",
@@ -330,7 +330,7 @@ const I18N = {
   en: {
     docTitle: "Brazil Tax Reform Calculator", title: "Brazil Tax Reform Calculator",
     lead: "Simulates CBS, IBS and the Selective Tax (IS) product by product with the Receita Federal's official tables and formulas, under the regular regime or the Simples Nacional.",
-    restore: "Restore example", clear: "Clear products", csv: "Copy CSV", markup: "Sales markup (%)",
+    restore: "Restore example", clear: "Clear products", csv: "Copy CSV", markup: "Sales markup (%)", markupT: "Used only for products with a blank Unit sales value: unit sales value = unit purchase value × (1 + markup ÷ 100). Example: 5 = 5% over cost; 0 = sale equal to cost. The cost already has ICMS, PIS and COFINS embedded. If the Unit sales value is filled in, the markup is ignored.",
     regimeLbl: "Tax regime", regRR: "Regular regime", regSN: "Simples Nacional", ano: "Tax event year",
     ibsUf: "State IBS (%)", ibsMun: "Municipal IBS (%)", isLbl: "IS ad valorem (%)",
     snTitle: "Simples Nacional", snSub: "Effective PGDAS-D rates by annex, in percentage points.",
