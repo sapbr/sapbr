@@ -116,6 +116,18 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0
 .ncmtag { font-size: 10px; color: var(--warn); font-weight: 700; }
 .del { padding: 3px 8px; font-size: 12px; color: var(--bad); }
 .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+#btnCols { margin-left: 8px; }
+.sechead { position: relative; }
+.colpanel { position: absolute; right: 0; top: 100%; z-index: 20; width: min(440px, 100%); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.colhead { display: flex; justify-content: space-between; align-items: center; }
+.colhead button { padding: 2px 9px; font-size: 16px; }
+.colhint { margin: 4px 0 8px; font-size: 12px; color: var(--muted); }
+#colList { list-style: none; margin: 0; padding: 0; }
+#colList li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+#colList li.off input[type="text"] { opacity: .55; }
+#colList input[type="text"] { width: 100%; font: 13px var(--font-body); padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); }
+#colList .mv button { padding: 2px 7px; font-size: 12px; }
+.colfoot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .pos { color: var(--bad); }
 .neg { color: var(--good); }
@@ -235,6 +247,13 @@ body.mode-sn .sn-only { display: table-cell; }
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tabE" aria-selected="true" data-i18n="tabIn">Entradas</button>
         <button type="button" role="tab" id="tabS" aria-selected="false" data-i18n="tabOut">Saídas</button>
+        <button type="button" id="btnCols" aria-haspopup="dialog" aria-expanded="false" aria-controls="colPanel" data-i18n="cols">Colunas</button>
+      </div>
+      <div class="colpanel" id="colPanel" role="dialog" aria-labelledby="colTitle" hidden>
+        <div class="colhead"><strong id="colTitle" data-i18n="colsTitle">Colunas exibidas</strong><button type="button" id="colClose" aria-label="Fechar" data-i18n-aria="colsClose">×</button></div>
+        <p class="colhint" data-i18n="colsHint">Marque para exibir, use as setas para mudar a ordem e edite o nome do cabeçalho.</p>
+        <ol id="colList"></ol>
+        <div class="colfoot"><button type="button" id="colAll" data-i18n="colsAll">Mostrar todas</button><button type="button" id="colReset" data-i18n="colsReset">Restaurar padrão</button></div>
       </div>
     </div>
     <div class="tablewrap"><table id="detail"></table></div>
@@ -266,7 +285,7 @@ const I18N = {
     products: "Produtos", productsSub: "Valores unitários em R$ (total = quantidade × valor unitário), alíquotas em %. Deixe a venda em branco para usar o markup. As cClassTrib vinculadas ao NCM aparecem primeiro.", add: "Adicionar produto", tpl: "Baixar modelo Excel", imp: "Importar Excel", toastImp: "{n} produtos importados.", toastImpWarn: "{n} produtos importados. {w} cClassTrib não encontrada(s) foram trocadas por 000001: confira a coluna cClassTrib.", toastImpErr: "Não foi possível ler a planilha. Use o modelo Excel da calculadora.", toastImpEmpty: "Nenhum produto encontrado na planilha.", toastXlsxErr: "Não foi possível carregar o leitor de Excel. Verifique a conexão.",
     desc: "Descrição", qty: "Qtd", buy: "Valor unit. compra", sell: "Valor unit. venda", ativ: "Atividade SN", ativT: "Usado só no Simples Nacional. Indica em qual anexo da LC 123 entra a receita do item, o que define a alíquota de CBS/IBS dentro do Simples (pCBSSN/pIBSSN). 01 = revenda de mercadorias ou venda de mercadorias industrializadas pelo contribuinte (Anexo I), o caso mais comum para produtos. 03 = venda de mercadorias com industrialização incentivada na ZFM (Anexo II). Os demais códigos são para serviços. Códigos da tabela oficial da Receita Federal.", remove: "Remover", seletivo: "Sujeito ao Imposto Seletivo", cfH: "Cons. final", zfmH: "IPI 2027+ (ZFM)", cfL: "Venda para consumidor final (uso/consumo, ativo ou não contribuinte): o IPI entra na base do ICMS", zfmL: "Produto com industrialização incentivada na ZFM: o IPI continua sendo cobrado a partir de 2027",
     grpNcm: "Vinculadas ao NCM", grpAll: "Todas as cClassTrib vigentes", ncmWarn: "NCM não vinculado a esta cClassTrib na tabela oficial (REG-011)",
-    detail: "Memória de cálculo por produto", tabIn: "Entradas", tabOut: "Saídas", howTitle: "Como o cálculo é feito",
+    detail: "Memória de cálculo por produto", tabIn: "Entradas", tabOut: "Saídas", cols: "Colunas", colsClose: "Fechar", colsTitle: "Colunas exibidas", colsHint: "Marque para exibir, use as setas para mudar a ordem e edite o nome do cabeçalho (em branco volta ao nome padrão).", colsAll: "Mostrar todas", colsReset: "Restaurar padrão", colsUp: "Subir", colsDown: "Descer", colQtd: "Qtd", colUnit: "Valor unitário", colBruto: "Total da NF (com IPI)", colCbsIbs: "CBS + IBS", colIbs: "IBS total", howTitle: "Como o cálculo é feito",
     aCur: "Sistema atual", bRef: "Reforma em {ano}", aSN: "Dentro do Simples Nacional", bRR: "IBS/CBS por fora (regime regular)",
     lgCur: "Sistema atual", lgRef: "Reforma", lgSN: "Simples Nacional", lgRR: "Regime regular",
     debits: "Débitos", credits: "Créditos", result: "Resultado a recolher", burden: "Carga efetiva", pend: "Pendente / suspenso", custCred: "Crédito gerado ao cliente",
@@ -323,7 +342,7 @@ const I18N = {
     products: "Products", productsSub: "Unit values in BRL (R$) (total = quantity × unit value), rates in %. Leave the sales value blank to use the markup. cClassTrib codes linked to the NCM are listed first.", add: "Add product", tpl: "Download Excel template", imp: "Import Excel", toastImp: "{n} products imported.", toastImpWarn: "{n} products imported. {w} unknown cClassTrib code(s) were replaced with 000001: check the cClassTrib column.", toastImpErr: "Could not read the spreadsheet. Use the calculator's Excel template.", toastImpEmpty: "No products found in the spreadsheet.", toastXlsxErr: "Could not load the Excel reader. Check your connection.",
     desc: "Description", qty: "Qty", buy: "Unit purchase value", sell: "Unit sales value", ativ: "SN activity", ativT: "Used only under the Simples Nacional. Sets which annex of LC 123 the item's revenue falls under, which defines the CBS/IBS rate inside Simples (pCBSSN/pIBSSN). 01 = resale of goods or sale of goods manufactured by the taxpayer (Annex I), the most common case for products. 03 = sale of goods with incentivized industrialization in the Manaus Free Trade Zone (Annex II). The other codes are for services. Codes from the Receita Federal's official table.", remove: "Remove", seletivo: "Subject to the Selective Tax", cfH: "Final consumer", zfmH: "IPI 2027+ (ZFM)", cfL: "Sale to a final consumer (use/consumption, fixed asset or non-taxpayer): IPI is included in the ICMS base", zfmL: "Product with incentivized industrialization in the Manaus Free Trade Zone: IPI is still charged from 2027",
     grpNcm: "Linked to the NCM", grpAll: "All cClassTrib in force", ncmWarn: "NCM not linked to this cClassTrib in the official table (REG-011)",
-    detail: "Calculation detail by product", tabIn: "Inbound", tabOut: "Outbound", howTitle: "How it calculates",
+    detail: "Calculation detail by product", tabIn: "Inbound", tabOut: "Outbound", cols: "Columns", colsClose: "Close", colsTitle: "Columns shown", colsHint: "Tick to show, use the arrows to reorder and edit the header name (blank goes back to the default name).", colsAll: "Show all", colsReset: "Reset to default", colsUp: "Move up", colsDown: "Move down", colQtd: "Qty", colUnit: "Unit value", colBruto: "Invoice total (with IPI)", colCbsIbs: "CBS + IBS", colIbs: "Total IBS", howTitle: "How it calculates",
     aCur: "Current system", bRef: "Tax Reform in {ano}", aSN: "Within the Simples Nacional", bRR: "IBS/CBS outside Simples (regular regime)",
     lgCur: "Current system", lgRef: "Reform", lgSN: "Simples Nacional", lgRR: "Regular regime",
     debits: "Debits", credits: "Credits", result: "Net tax due", burden: "Effective burden", pend: "Pending / suspended", custCred: "Credit passed to customers",
@@ -512,7 +531,7 @@ function calcRR(it, y, tipo) {
   const stat = !!params.stat && y === 2026;
   const isv = y >= 2027 && it.seletivo ? round2(base0 * params.is / 100) : 0;
   const tr = trOf(ct, dt);
-  const out = { descricao: it.descricao, ncm: it.ncm, cct: ct ? ct.cd : "", valor: vt, bruto: round2(vt + ipi), icms, ipi, pis, cofins, is: isv };
+  const out = { descricao: it.descricao, ncm: it.ncm, cct: ct ? ct.cd : "", qtd: qtyOf(it), unit: qtyOf(it) ? vt / qtyOf(it) : 0, valor: vt, bruto: round2(vt + ipi), baseIcms: round2(vt + (cfSale ? ipi : 0)), icms, ipi, pis, cofins, is: isv };
   const ibsCbs = (bInf) => {
     let baseC = bInf;
     const res = {};
@@ -527,7 +546,7 @@ function calcRR(it, y, tipo) {
       const devido = tr.devido ? round2(evalExpr(tr.devido, vars)) : vars.tributoCalculado;
       res[t] = devido; baseC = vars.baseCalculo; out.red = pRed;
     }
-    out.base = round2(baseC); out.cbs = res.CBS; out.ibsUF = res.IBSUF; out.ibsMun = res.IBSMun; out.ibs = round2(res.IBSUF + res.IBSMun);
+    out.base = round2(baseC); out.cbs = res.CBS; out.ibsUF = res.IBSUF; out.ibsMun = res.IBSMun; out.ibs = round2(res.IBSUF + res.IBSMun); out.cbsIbs = round2(res.CBS + res.IBSUF + res.IBSMun);
   };
   ibsCbs(base0 + isv);
   // ICMS is charged "por dentro". When PIS/COFINS leave the price (2027+), the same net value (base0) is kept
@@ -580,7 +599,7 @@ function calcSN(it, y) {
   const at = (DATA.simples.atividades || []).find((a) => a.c === it.ativ && vig(a, dt));
   const anexo = at ? (at.anexoFatorR && params.fatorR ? at.anexoFatorR : at.anexo) : null;
   const rb = tp.compoe ? round2(vt) : 0;
-  const out = { descricao: it.descricao, ncm: it.ncm, cct: ct ? ct.cd : "", valor: vt, rb, tp: tp.cd, anexo: anexo || "-", cbsDue: 0, ibsDue: 0, pendente: 0, pC: 0, pI: 0 };
+  const out = { descricao: it.descricao, ncm: it.ncm, cct: ct ? ct.cd : "", qtd: qtyOf(it), unit: qtyOf(it) ? vt / qtyOf(it) : 0, valor: vt, rb, tp: tp.cd, anexo: anexo || "-", cbsDue: 0, ibsDue: 0, pendente: 0, pC: 0, pI: 0 };
   if (!reg || !reg.calcula || !at || at.naoTrib || !anexo) return out;
   const rates = params.sn[anexo] || { cbs: 0, ibs: 0 };
   out.pC = rates.cbs; out.pI = reg.geraIbs ? rates.ibs : 0;
@@ -795,26 +814,45 @@ function bars(el, cats, a, b) {
   el.innerHTML = s + "</svg>";
 }
 
+// Column catalog: [key, header, isText, defaultOn, noTotal]. "ncm" is a regular column so it can be hidden too.
+function colCatalog(rep, view) {
+  if (view === "sn") return [["ncm", "NCM", 1, 1, 1], ["qtd", T("colQtd"), 0, 0, 0], ["unit", T("colUnit"), 0, 0, 1], ["valor", T("colVal"), 0, 1], ["cct", "cClassTrib", 1, 1, 1], ["tp", T("colTp"), 1, 1, 1], ["anexo", T("colAnexo"), 1, 1, 1], ["rb", T("colRb"), 0, 1], ["pC", "pCBSSN %", 0, 1, 1], ["cbsDue", "CBS " + T("colDue"), 0, 1], ["pI", "pIBSSN %", 0, 1, 1], ["ibsDue", "IBS " + T("colDue"), 0, 1], ["pendente", T("colPend"), 0, 1], ["rrIbscbs", "IBS+CBS " + T("lgRR"), 0, 1]];
+  const lab = tab === "e" ? T("credits") : T("debits");
+  return [["ncm", "NCM", 1, 1, 1], ["qtd", T("colQtd"), 0, 0, 0], ["unit", T("colUnit"), 0, 0, 1], ["valor", T("colVal"), 0, 1], ["bruto", T("colBruto"), 0, 0], ["cct", "cClassTrib", 1, 1, 1], ["red", T("colRed"), 0, 1, 1],
+    ["baseIcms", T("colBaseIcms"), 0, 0], ["icms", "ICMS", 0, 1], ["ipi", "IPI", 0, 1], ["pis", "PIS", 0, 1], ["cofins", "COFINS", 0, 1], ["base", T("colBase"), 0, 1], ["cbs", "CBS", 0, 1], ["ibsUF", "IBS UF", 0, 1], ["ibsMun", "IBS Mun.", 0, 1], ["ibs", T("colIbs"), 0, 0], ["cbsIbs", T("colCbsIbs"), 0, 0], ["is", "IS", 0, 1],
+    ["baseIcmsY", T("colBaseIcms") + " " + rep.y, 0, 1], ["icmsY", "ICMS " + rep.y, 0, 1], ["ipiY", "IPI " + rep.y, 0, 1], ["total", T("colTot"), 0, 1], ["dif", T("colDif"), 0, 1], ["atual", lab + " " + T("now"), 0, 1], ["reforma", lab + " " + T("ref"), 0, 1]];
+}
+// Column preferences (order, visibility, custom header) are only a display setting, so they are kept in this browser.
+const COLS_KEY = "calc-reforma-cols";
+let colPrefs = {};
+try { colPrefs = JSON.parse(localStorage.getItem(COLS_KEY) || "{}") || {}; } catch (e) { colPrefs = {}; }
+const saveCols = () => { try { localStorage.setItem(COLS_KEY, JSON.stringify(colPrefs)); } catch (e) {} };
+function colView(rep) { return rep && rep.mode === "sn" && tab === "s" ? "sn" : "rr"; }
+function colState(rep) {
+  const view = colView(rep), cat = colCatalog(rep, view), pref = Array.isArray(colPrefs[view]) ? colPrefs[view] : [];
+  const byKey = new Map(cat.map((c) => [c[0], c]));
+  const out = [];
+  pref.forEach((p) => { if (p && byKey.has(p.k)) { out.push({ k: p.k, on: !!p.on, label: typeof p.label === "string" ? p.label.slice(0, 40) : "", def: byKey.get(p.k) }); byKey.delete(p.k); } });
+  cat.forEach((c) => { if (byKey.has(c[0])) { const i = cat.indexOf(c); const at = out.findIndex((o) => cat.findIndex((x) => x[0] === o.k) > i); const e = { k: c[0], on: !!c[3], label: "", def: c }; if (at < 0) out.push(e); else out.splice(at, 0, e); } });
+  return { view, list: out };
+}
+function setColState(view, list) { colPrefs[view] = list.map((c) => ({ k: c.k, on: c.on, label: c.label })); saveCols(); }
 function detail(rep) {
-  let cols, rows;
-  if (rep.mode === "sn" && tab === "s") {
-    rows = rep.sn.map((s, i) => ({ ...s, rrIbscbs: rep.sai[i].ibscbs }));
-    cols = [["valor", T("colVal")], ["cct", "cClassTrib", 1], ["tp", T("colTp"), 1], ["anexo", T("colAnexo"), 1], ["rb", T("colRb")], ["pC", "pCBSSN %"], ["cbsDue", "CBS " + T("colDue")], ["pI", "pIBSSN %"], ["ibsDue", "IBS " + T("colDue")], ["pendente", T("colPend")], ["rrIbscbs", "IBS+CBS " + T("lgRR")]];
-  } else {
-    rows = tab === "e" ? rep.ent : rep.sai;
-    const lab = tab === "e" ? T("credits") : T("debits");
-    cols = [["valor", T("colVal")], ["cct", "cClassTrib", 1], ["red", T("colRed")], ["icms", "ICMS"], ["ipi", "IPI"], ["pis", "PIS"], ["cofins", "COFINS"], ["base", T("colBase")], ["cbs", "CBS"], ["ibsUF", "IBS UF"], ["ibsMun", "IBS Mun."], ["is", "IS"], ["baseIcmsY", T("colBaseIcms") + " " + rep.y], ["icmsY", "ICMS " + rep.y], ["ipiY", "IPI " + rep.y], ["total", T("colTot")], ["dif", T("colDif")], ["atual", lab + " " + T("now")], ["reforma", lab + " " + T("ref")]];
-  }
-  let h = `<thead><tr><th>${T("product")}</th><th>NCM</th>${cols.map(([, t]) => `<th class="r">${t}</th>`).join("")}</tr></thead><tbody>`;
+  let rows;
+  if (rep.mode === "sn" && tab === "s") rows = rep.sn.map((s, i) => ({ ...s, rrIbscbs: rep.sai[i].ibscbs }));
+  else rows = tab === "e" ? rep.ent : rep.sai;
+  const cols = colState(rep).list.filter((c) => c.on).map((c) => [c.k, c.label || c.def[1], c.def[2], c.def[4]]);
+  if (!$("colPanel").hidden) renderColPanel();
+  let h = `<thead><tr><th>${T("product")}</th>${cols.map(([, t]) => `<th class="r">${esc(t)}</th>`).join("")}</tr></thead><tbody>`;
   rows.forEach((r) => {
-    h += `<tr><td>${esc(r.descricao)}</td><td class="num">${esc(r.ncm)}</td>${cols.map(([k, , txt]) => {
+    h += `<tr><td>${esc(r.descricao)}</td>${cols.map(([k, , txt]) => {
       const v = r[k];
       if (txt || typeof v !== "number") return `<td class="r num">${esc(v)}</td>`;
       const c = k === "dif" ? (v > 0 ? " pos" : v < 0 ? " neg" : "") : "";
-      return `<td class="r num${c}">${dec(v, k === "pC" || k === "pI" ? 4 : 2)}</td>`;
+      return `<td class="r num${c}">${dec(v, k === "pC" || k === "pI" || k === "unit" ? 4 : k === "qtd" ? 0 : 2)}</td>`;
     }).join("")}</tr>`;
   });
-  h += `</tbody><tfoot><tr><td colspan="2">${T("total")}</td>${cols.map(([k, , txt]) => txt || ["red", "pC", "pI"].includes(k) ? "<td></td>" : `<td class="r num">${dec(sumBy(rows, k))}</td>`).join("")}</tr></tfoot>`;
+  h += `</tbody><tfoot><tr><td>${T("total")}</td>${cols.map(([k, , txt, noTot]) => txt || noTot ? "<td></td>" : `<td class="r num">${dec(sumBy(rows, k), k === "qtd" ? 0 : 2)}</td>`).join("")}</tr></tfoot>`;
   $("detail").innerHTML = h;
 }
 
@@ -883,6 +921,43 @@ function refresh() {
 ["tabE", "tabS"].forEach((id) => $(id).addEventListener("click", () => {
   tab = id === "tabE" ? "e" : "s"; $("tabE").setAttribute("aria-selected", tab === "e"); $("tabS").setAttribute("aria-selected", tab === "s"); detail(lastRep);
 }));
+
+function renderColPanel() {
+  if (!lastRep) return;
+  const { list } = colState(lastRep);
+  $("colList").innerHTML = list.map((c, i) => `<li class="${c.on ? "" : "off"}" data-i="${i}">
+    <input type="checkbox" data-a="on" ${c.on ? "checked" : ""} aria-label="${esc(c.def[1])}">
+    <input type="text" data-a="label" value="${esc(c.label)}" placeholder="${esc(c.def[1])}" maxlength="40" aria-label="${esc(c.def[1])}">
+    <span class="mv"><button type="button" data-a="up" ${i === 0 ? "disabled" : ""} aria-label="${T("colsUp")}">↑</button><button type="button" data-a="down" ${i === list.length - 1 ? "disabled" : ""} aria-label="${T("colsDown")}">↓</button></span></li>`).join("");
+}
+function editCols(fn) { const st = colState(lastRep); fn(st.list); setColState(st.view, st.list); detail(lastRep); }
+$("colList").addEventListener("change", (e) => {
+  const li = e.target.closest("li"); if (!li) return; const i = +li.dataset.i, a = e.target.dataset.a;
+  if (a === "on") editCols((l) => { l[i].on = e.target.checked; });
+});
+$("colList").addEventListener("input", (e) => {
+  const li = e.target.closest("li"); if (!li || e.target.dataset.a !== "label") return; const i = +li.dataset.i, v = e.target.value.trim().slice(0, 40);
+  const st = colState(lastRep); st.list[i].label = v; setColState(st.view, st.list);
+  const keep = document.activeElement === e.target; const pos = e.target.selectionStart;
+  const panelOpen = !$("colPanel").hidden; $("colPanel").hidden = true; detail(lastRep); $("colPanel").hidden = !panelOpen;
+  if (keep) { const el = $("colList").querySelector(`li[data-i="${i}"] input[type="text"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
+});
+$("colList").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; const i = +b.closest("li").dataset.i, a = b.dataset.a;
+  const j = a === "up" ? i - 1 : a === "down" ? i + 1 : -1; if (j < 0) return;
+  editCols((l) => { if (j < l.length) [l[i], l[j]] = [l[j], l[i]]; });
+  const nb = $("colList").querySelector(`li[data-i="${j}"] button[data-a="${a}"]`); if (nb && !nb.disabled) nb.focus();
+});
+$("colAll").addEventListener("click", () => editCols((l) => l.forEach((c) => { c.on = true; })));
+$("colReset").addEventListener("click", () => { delete colPrefs[colView(lastRep)]; saveCols(); detail(lastRep); });
+function toggleCols(open) {
+  $("colPanel").hidden = !open; $("btnCols").setAttribute("aria-expanded", open);
+  if (open) { renderColPanel(); const f = $("colList").querySelector("input"); if (f) f.focus(); }
+}
+$("btnCols").addEventListener("click", (e) => { e.stopPropagation(); toggleCols($("colPanel").hidden); });
+$("colClose").addEventListener("click", () => { toggleCols(false); $("btnCols").focus(); });
+document.addEventListener("click", (e) => { const path = e.composedPath(); if (!$("colPanel").hidden && !path.includes($("colPanel")) && !path.includes($("btnCols"))) toggleCols(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("colPanel").hidden) { toggleCols(false); $("btnCols").focus(); } });
 
 function toCsv() {
   const tbl = $("detail"), sep = T("sep");
@@ -1050,6 +1125,7 @@ function applyLang(l) {
   document.title = T("docTitle");
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-tip]").forEach((el) => { el.title = T(el.dataset.i18nTip); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", T(el.dataset.i18nAria)); });
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   $("tabE").setAttribute("aria-selected", tab === "e"); $("tabS").setAttribute("aria-selected", tab === "s");
   $("howList").innerHTML = T("how").map((x) => `<li>${esc(x)}</li>`).join("");
