@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Validador de XML NF-e · Reforma Tributária (IBS/CBS/IS) · SAPBR</title>
-<meta name="description" content="Valide o XML da NF-e/NFC-e contra as regras da NT 2025.002-RTC v1.53, NT 2026.008 v1.01 e NT 2026.010. Processamento local no navegador.">
+<meta name="description" content="Valide o XML da NF-e/NFC-e contra as regras da NT 2025.002-RTC v1.53, NT 2026.008 v1.02 e NT 2026.010. Processamento local no navegador.">
 <link rel="icon" href="https://sapbrazil.wordpress.com/wp-content/uploads/2025/05/logo-sapbr-no-bg-small.png?w=64">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -155,7 +155,7 @@
     <p class="nfv-sub" data-i18n="sub">Envie o XML da NF-e ou NFC-e (com ou sem protocolo) e veja as rejeições previstas para IBS, CBS e IS, o valor líquido e os totais, com a prévia do novo quadro do DANFE.</p>
     <ul class="nfv-nts">
       <li>NT 2025.002-RTC v1.53</li>
-      <li>NT 2026.008 v1.01 · Valor Líquido</li>
+      <li>NT 2026.008 v1.02 · Valor Líquido</li>
       <li>NT 2026.010 v1.00 · DANFE RTC</li>
     </ul>
   </div>
@@ -192,13 +192,13 @@
 </div>
 <script>
 /* SAPBR NF-e RTC Validator - core rules engine
- * Fontes: NT 2025.002-RTC v1.53, NT 2026.008 v1.01, NT 2026.010 v1.00
+ * Fontes: NT 2025.002-RTC v1.53, NT 2026.008 v1.02, NT 2026.010 v1.00
  * Executa 100% no navegador. Nenhum dado é enviado a servidor.
  */
 var NFeRTC = (function () {
   'use strict';
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var NS = 'http://www.portalfiscal.inf.br/nfe';
 
   /* ---------- helpers DOM (funcionam no browser e no xmldom) ---------- */
@@ -358,14 +358,25 @@ var NFeRTC = (function () {
   // grupos onde os tipos acima se aplicam (evita conflito com tags homônimas do ICMS, ex.: vBC)
   var RTC_GROUPS = ['IS', 'IBSCBS', 'IBSCBSTot', 'ISTot', 'I11a', 'ICMSPrevistoPagtoAntecip'];
 
+  /* ---------- NT 2026.008 v1.02: implantação em produção 14/12/2026 ---------- */
+  var S8_PROD_DATE = '2026-12-14';
+  function isoDay(d) { var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+  function s8Active(ctx, X) {
+    if (X.tpAmb !== '1') return true;
+    if (X.simulated && X.year >= 2027) return true;
+    return isoDay(ctx.today) >= S8_PROD_DATE;
+  }
+  function s8Sev(ctx, X) { return s8Active(ctx, X) ? 'erro' : 'futura'; }
+  var S8_NOTE = 'Produção a partir de 14/12/2026 (NT 2026.008 v1.02). Homologação já ativa.';
+
   /* ---------- origem de cada regra (tooltip) ---------- */
-  var S8_RULES = ['B25-80', 'I11a-SEQ', 'I11c-10', 'I11c-20', 'NB01-10', 'NB01-20', 'NB01-30', 'W01a-10', 'W01a-20', 'VB01-05', 'VB01-10', 'VB01-20'];
+  var S8_RULES = ['B25-80', 'I11a-SEQ', 'I11c-10', 'I11c-20', 'NB01-10', 'NB01-20', 'NB01-30', 'W01a-10', 'W01a-20', 'VB01-05', 'VB01-10', 'VB01-20', 'S8-PROD'];
   function ruleSource(id) {
     id = String(id || '');
-    if (S8_RULES.indexOf(id) >= 0) return { k: 's8', doc: 'NT 2026.008 v1.01' };
+    if (S8_RULES.indexOf(id) >= 0) return { k: 's8', doc: 'NT 2026.008 v1.02' };
     if (/^W16-VNF$|^W07-10$/.test(id)) return { k: 'moc', doc: 'MOC 7.0, Anexo I (regra ' + id.replace('-VNF', '') + ')' };
     if (/^(XML|KEY)-|^INFO-PROT$/.test(id)) return { k: 'mocv', doc: 'MOC 7.0 / Leiaute NF-e 4.00' };
-    if (id === 'SCH-01') return { k: 'sch', doc: 'Leiaute NT 2025.002-RTC v1.53 / NT 2026.008 v1.01' };
+    if (id === 'SCH-01') return { k: 'sch', doc: 'Leiaute NT 2025.002-RTC v1.53 / NT 2026.008 v1.02' };
     if (/^RT-/.test(id)) return { k: 'rt', doc: 'LC 214/2025 e EC 132/2023' + (/ICMSBC/.test(id) ? ' · Respostas à Consulta Sefaz-SP e Sefa-PR' : '') };
     if (/^SIM-/.test(id)) return { k: 'sim', doc: 'Validador sapbr' };
     return { k: 'nt2', doc: 'NT 2025.002-RTC v1.53' };
@@ -763,7 +774,14 @@ var NFeRTC = (function () {
         if (it.COFINSST && !(is06 && y26)) bad.push('COFINSST');
         if (it.ICMSUFDest) bad.push('ICMSUFDest');
         if (it.impostoDevol) bad.push('impostoDevol');
-        if (bad.length) ctx.add('erro', 'B25-80', '1001', 'NF-e com finalidade de débito/crédito (ou tpOperGov=2) somente para IBS/CBS: grupos não permitidos informados.', { found: bad.join(', '), nItem: it.nItem, path: pathOf(it.imp || it.det), source: 'NT 2026.008 v1.01 (B25-80)' });
+        if (bad.length) ctx.add('erro', 'B25-80', '1001', 'NF-e com finalidade de débito/crédito (ou tpOperGov=2) somente para IBS/CBS: grupos não permitidos informados.', { found: bad.join(', '), nItem: it.nItem, path: pathOf(it.imp || it.det), source: 'NT 2026.008 v1.02 (B25-80)' });
+        if (is06 && !s8Active(ctx, X)) {
+          var exc = [];
+          if (it.ICMSPrev && !it.icmsG) exc.push('ICMS/ICMSPrevistoPagtoAntecip');
+          if (it.IPI) exc.push('IPI');
+          if (y26) ['PIS', 'PISST', 'COFINS', 'COFINSST'].forEach(function (g) { if (it[g]) exc.push(g); });
+          if (exc.length) ctx.add('alerta', 'B25-80', '1001', 'Exceções 2 a 4 da B25-80 (tpNFDebito=06) só valem em produção a partir de 14/12/2026. Até lá, a regra anterior pode rejeitar estes grupos.', { found: exc.join(', '), nItem: it.nItem, path: pathOf(it.imp || it.det), source: 'NT 2026.008 v1.02' });
+        }
       }
       if (fin !== '5' && fin !== '6' && X.tpOperGov !== '2') {
         ctx.run('B25-90');
@@ -874,23 +892,23 @@ var NFeRTC = (function () {
       if (['1202', '1553', '2202', '2553', '5202', '6202'].indexOf(it.CFOP) < 0) ctx.add('erro', 'I08-141', '1179', 'CFOP inválido para devolução/retorno emitida por MEI.', o({ found: it.CFOP, expected: '1202, 1553, 2202, 2553, 5202 ou 6202', path: pathOf(it.prod) + '/CFOP' }));
     }
     // NT 2026.008 - Valor líquido
-    var s8 = 'NT 2026.008 v1.01';
+    var s8 = 'NT 2026.008 v1.02';
     if (it.hasvUnComLiq !== it.hasvProdLiq) {
       ctx.run('I11a-SEQ');
-      ctx.add('erro', 'I11a-SEQ', '225', 'Sequência I11a incompleta: vUnComLiq e vProdLiq devem ser informados juntos.', o({ found: it.hasvUnComLiq ? 'só vUnComLiq' : 'só vProdLiq', source: s8, path: pathOf(it.prod) }));
+      ctx.add(s8Sev(ctx, X), 'I11a-SEQ', '225', 'Sequência I11a incompleta: vUnComLiq e vProdLiq devem ser informados juntos.', o({ found: it.hasvUnComLiq ? 'só vUnComLiq' : 'só vProdLiq', source: s8, note: s8Active(ctx, X) ? '' : S8_NOTE, path: pathOf(it.prod) }));
     }
     ctx.run('I11c-10');
     if (!it.hasvProdLiq) ctx.add('futura', 'I11c-10', '1278', 'Valor Líquido do Produto (vProdLiq) não informado.', o({ source: s8, note: 'Implementação futura. A sequência I11a será obrigatória.', path: pathOf(it.prod) }));
     if (it.hasvProdLiq && it.hasvUnComLiq && fin === '1') {
       ctx.run('I11c-20');
       var calc = r2(z(it.vUnComLiq) * z(it.qCom));
-      if (diff(it.vProdLiq, calc, 0.01)) ctx.add('erro', 'I11c-20', '1279', 'Valor Líquido do Produto difere do calculado (vUnComLiq x qCom).', o({ found: fmt(it.vProdLiq), expected: fmt(calc) + ' (± 0,01)', source: s8, path: pathOf(it.prod) + '/vProdLiq' }));
+      if (diff(it.vProdLiq, calc, 0.01)) ctx.add(s8Sev(ctx, X), 'I11c-20', '1279', 'Valor Líquido do Produto difere do calculado (vUnComLiq x qCom).', o({ found: fmt(it.vProdLiq), expected: fmt(calc) + ' (± 0,01)', source: s8, note: s8Active(ctx, X) ? '' : S8_NOTE, path: pathOf(it.prod) + '/vProdLiq' }));
     }
     // NB01 - ICMS previsto
     if (it.ICMSPrev) {
       ctx.run('NB01-10'); ctx.run('NB01-20');
-      if (m65) ctx.add('erro', 'NB01-10', '1280', 'Grupo do ICMS Previsto no Pagamento Antecipado informado indevidamente (NFC-e).', o({ source: s8, path: pathOf(it.ICMSPrev) }));
-      if (m55 && deb !== '06' && X.tpOperGov !== '4') ctx.add('erro', 'NB01-20', '1280', 'Grupo ICMSPrevistoPagtoAntecip informado indevidamente (exige tpNFDebito=06 ou tpOperGov=4).', o({ found: 'tpNFDebito=' + (deb || '-') + ', tpOperGov=' + (X.tpOperGov || '-'), source: s8, path: pathOf(it.ICMSPrev) }));
+      if (m65) ctx.add(s8Sev(ctx, X), 'NB01-10', '1280', 'Grupo do ICMS Previsto no Pagamento Antecipado informado indevidamente (NFC-e).', o({ source: s8, note: s8Active(ctx, X) ? '' : S8_NOTE, path: pathOf(it.ICMSPrev) }));
+      if (m55 && deb !== '06' && X.tpOperGov !== '4') ctx.add(s8Sev(ctx, X), 'NB01-20', '1280', 'Grupo ICMSPrevistoPagtoAntecip informado indevidamente (exige tpNFDebito=06 ou tpOperGov=4).', o({ found: 'tpNFDebito=' + (deb || '-') + ', tpOperGov=' + (X.tpOperGov || '-'), source: s8, note: s8Active(ctx, X) ? '' : S8_NOTE, path: pathOf(it.ICMSPrev) }));
     }
     if (m55 && (deb === '06' || X.tpOperGov === '4') && !it.ICMSPrev) {
       ctx.run('NB01-30');
@@ -1000,10 +1018,7 @@ var NFeRTC = (function () {
       var pUF = n(it.gIBSUF, 'pIBSUF'), pMun = n(it.gIBSMun, 'pIBSMun'), pC = n(it.gCBS, 'pCBS');
       var trReg = !!it.gTribRegular;
 
-      // UB16-10 (futura)
-      ctx.run('UB16-10');
-      if (vBC !== null) var bcCalc = r2(baseRTC(it) + z(it.vIS));
-      if (vBC !== null && diff(vBC, bcCalc, 0.01)) ctx.add('futura', 'UB16-10', '1104', 'Base de cálculo do IBS/CBS (vBC) difere do somatório que a compõe.', o({ found: fmt(vBC), expected: fmt(bcCalc), note: 'Implementação futura, aguardando orientação normativa. Fórmula: vProd+vServ+vFrete+vSeg+vOutro+vII-vDesc-vPIS-vCOFINS-vICMS-vICMSUFDest-vFCP-vFCPUFDest-vICMSMono-vISSQN+vIS.', path: pathOf(G) + '/vBC' }));
+      // UB16-10 removida pela NT 2026.008 (v1.00)
 
       // alíquotas
       if (it.gIBSUF && pUF !== null && !excRetorno) {
@@ -1200,6 +1215,7 @@ var NFeRTC = (function () {
     }
   }
 
+  function liqItemsAny(items) { return items.some(function (i) { return i.hasvProdLiq || i.hasvUnComLiq; }); }
   function isoMonth(d) { var m = d.getMonth() + 1; return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
 
   function checkMono(ctx, X, it, o) {
@@ -1366,7 +1382,7 @@ var NFeRTC = (function () {
   }
 
   function checkTotals(ctx, X) {
-    var T = X.IBSCBSTot, Y = X.year, items = X.items, s8 = 'NT 2026.008 v1.01';
+    var T = X.IBSCBSTot, Y = X.year, items = X.items, s8 = 'NT 2026.008 v1.02';
     var cmp = [];
     ctx.totalsCmp = cmp;
     function rec(rule, cStat, label, tagVal, calc, tol, sev, note, src) {
@@ -1392,13 +1408,17 @@ var NFeRTC = (function () {
         ctx.add('erro', 'W16-VNF', '610', 'Total da NF (vNF) difere do somatório dos valores que o compõem.', { found: fmt(X.vNF), expected: fmt(v1) + (v2 !== v1 ? ' ou ' + fmt(v2) + ' (com vICMSMonoReten)' : ''), source: 'MOC 7.0 (W16)', path: 'total/ICMSTot/vNF', note: 'vNF = vProd - vDesc - vICMSDeson(indDeduzDeson=1) + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ (+ PIS/COFINS ST se indSoma=1).' + hint });
       }
     }
+    // NT 2026.008 - campos novos em produção antes da implantação
+    ctx.run('S8-PROD');
+    if (!s8Active(ctx, X) && (liqItemsAny(items) || X.vProdLiqTotEl || items.some(function (i) { return i.ICMSPrev; })))
+      ctx.add('alerta', 'S8-PROD', '', 'XML de produção com campos da NT 2026.008 (vUnComLiq, vProdLiq, vProdLiqTot ou ICMSPrevistoPagtoAntecip). A implantação em produção passou para 14/12/2026: confirme se o schema de produção da sua UF já aceita esses campos.', { source: 'NT 2026.008 v1.02', path: 'total' });
     // NT 2026.008 - vProdLiqTot
     var liqItems = items.filter(function (i) { return i.hasvProdLiq; });
     if (liqItems.length) {
       ctx.run('W01a-10');
-      if (!X.vProdLiqTotEl) ctx.add('erro', 'W01a-10', '1282', 'Total Líquido (vProdLiqTot) não informado.', { source: s8, path: 'total/vProdLiqTot' });
+      if (!X.vProdLiqTotEl) ctx.add(s8Sev(ctx, X), 'W01a-10', '1282', 'Total Líquido (vProdLiqTot) não informado.', { source: s8, note: s8Active(ctx, X) ? '' : S8_NOTE, path: 'total/vProdLiqTot' });
     }
-    if (X.vProdLiqTotEl) rec('W01a-20', '1283', 'Total Líquido (vProdLiqTot)', num(t(X.vProdLiqTotEl)), sum(liqItems.map(function (i) { return i.vProdLiq; })), 0.001, 'erro', '', s8);
+    if (X.vProdLiqTotEl) rec('W01a-20', '1283', 'Total Líquido (vProdLiqTot)', num(t(X.vProdLiqTotEl)), sum(liqItems.map(function (i) { return i.vProdLiq; })), 0.001, s8Sev(ctx, X), s8Active(ctx, X) ? '' : S8_NOTE, s8);
 
     // IS
     var itemsIS = items.filter(function (i) { return i.IS; });
@@ -1468,7 +1488,7 @@ var NFeRTC = (function () {
       if (rule === 'VB01-10') v += z(it.vICMSST) + z(it.vICMSMonoReten) + z(it.vFCPST) + z(it.vIPIDevol);
       if (useRTC) { v += z(it.vIBS) + z(it.vCBS) + z(it.vIS); if (rule === 'VB01-10') v += z(it.vTotIBSMonoItem) + z(it.vTotCBSMonoItem); }
       v = r2(v);
-      if (diff(it.vItem, v, 0.01)) ctx.add('futura', rule, '1105', 'Valor total do Item (vItem) difere do somatório dos valores que o compõem.', { nItem: it.nItem, found: fmt(it.vItem), expected: fmt(v) + (useRTC ? ' (inclui IBS/CBS/IS)' : ' (em 2025/2026 sem IBS/CBS/IS)'), note: 'Implementação futura (NT 2026.008 v1.01).', source: s8, path: pathOf(it.det) + '/vItem' });
+      if (diff(it.vItem, v, 0.01)) ctx.add('futura', rule, '1105', 'Valor total do Item (vItem) difere do somatório dos valores que o compõem.', { nItem: it.nItem, found: fmt(it.vItem), expected: fmt(v) + (useRTC ? ' (inclui IBS/CBS/IS)' : ' (em 2025/2026 sem IBS/CBS/IS)'), note: 'Implementação futura (NT 2026.008 v1.02).', source: s8, path: pathOf(it.det) + '/vItem' });
     });
     if (X.vNFTot !== null) {
       var sv = sum(items.map(function (i) { return i.vItem; }));

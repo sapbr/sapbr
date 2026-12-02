@@ -19,7 +19,7 @@ Regular regime: base = value − ICMS − PIS − COFINS + IS; effective rate fr
 
 ## NF-e XML Validator (Tax Reform)
 
-`validador-nfe/index.html` validates NF-e/NFC-e XML files against the IBS, CBS and IS rules of NT 2025.002-RTC v1.53, the net value fields of NT 2026.008 v1.01 and the DANFE tax block of NT 2026.010 v1.00. Everything runs in the browser; no XML leaves the user's machine. Available in Portuguese and English.
+`validador-nfe/index.html` validates NF-e/NFC-e XML files against the IBS, CBS and IS rules of NT 2025.002-RTC v1.53, the net value fields of NT 2026.008 v1.02 and the DANFE tax block of NT 2026.010 v1.00. Everything runs in the browser; no XML leaves the user's machine. Available in Portuguese and English.
 
 Live: https://sapbr.github.io/sapbr/validador-nfe/
 
