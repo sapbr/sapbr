@@ -60,6 +60,7 @@
 #sapbr-nfv table.nfv-t th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:1.5px solid var(--ink);padding:6px 8px;white-space:nowrap}
 #sapbr-nfv table.nfv-t td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
 #sapbr-nfv table.nfv-t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sapbr-nfv [data-src]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 #sapbr-nfv .rule{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:600;white-space:nowrap}
 #sapbr-nfv .sev{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap}
 #sapbr-nfv .path{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;color:var(--muted);word-break:break-all;margin-top:3px}
@@ -153,7 +154,7 @@
 var NFeRTC = (function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var NS = 'http://www.portalfiscal.inf.br/nfe';
 
   /* ---------- helpers DOM (funcionam no browser e no xmldom) ---------- */
@@ -312,6 +313,19 @@ var NFeRTC = (function () {
   };
   // grupos onde os tipos acima se aplicam (evita conflito com tags homônimas do ICMS, ex.: vBC)
   var RTC_GROUPS = ['IS', 'IBSCBS', 'IBSCBSTot', 'ISTot', 'I11a', 'ICMSPrevistoPagtoAntecip'];
+
+  /* ---------- origem de cada regra (tooltip) ---------- */
+  var S8_RULES = ['B25-80', 'I11a-SEQ', 'I11c-10', 'I11c-20', 'NB01-10', 'NB01-20', 'NB01-30', 'W01a-10', 'W01a-20', 'VB01-05', 'VB01-10', 'VB01-20'];
+  function ruleSource(id) {
+    id = String(id || '');
+    if (S8_RULES.indexOf(id) >= 0) return { k: 's8', doc: 'NT 2026.008 v1.01' };
+    if (/^W16-VNF$|^W07-10$/.test(id)) return { k: 'moc', doc: 'MOC 7.0, Anexo I (regra ' + id.replace('-VNF', '') + ')' };
+    if (/^(XML|KEY)-|^INFO-PROT$/.test(id)) return { k: 'mocv', doc: 'MOC 7.0 / Leiaute NF-e 4.00' };
+    if (id === 'SCH-01') return { k: 'sch', doc: 'Leiaute NT 2025.002-RTC v1.53 / NT 2026.008 v1.01' };
+    if (/^RT-/.test(id)) return { k: 'rt', doc: 'LC 214/2025 e EC 132/2023' + (/ICMSBC/.test(id) ? ' · Respostas à Consulta Sefaz-SP e Sefa-PR' : '') };
+    if (/^SIM-/.test(id)) return { k: 'sim', doc: 'Validador sapbr' };
+    return { k: 'nt2', doc: 'NT 2025.002-RTC v1.53' };
+  }
 
   /* ---------- contexto ---------- */
   function Ctx(doc, fileName) {
@@ -1444,7 +1458,7 @@ var NFeRTC = (function () {
   }
 
   return {
-    VERSION: VERSION, validate: validate, fmt: fmt,
+    VERSION: VERSION, validate: validate, fmt: fmt, ruleSource: ruleSource,
     _test: { mod11Dv: mod11Dv, keyDvOk: keyDvOk, cnpjOk: cnpjOk, cpfOk: cpfOk, baseRTC: baseRTC }
   };
 })();
@@ -1481,6 +1495,8 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       vOk: 'Nenhuma ocorrência nas regras verificadas',
       refLbl: 'Ano de referência das regras', refAuto: 'Conforme dhEmi', refHelp: 'Simule as regras de 2027 em um XML gerado hoje. A SEFAZ sempre valida pelo dhEmi real.',
       sim: function (ry, y) { return '<b>Simulação ' + ry + ':</b> XML emitido em ' + y + ', validado com as regras de ' + ry + ' (alíquotas, vItem/vNFTot, base do ICMS, PIS/COFINS, IPI). Resultado sem efeito para a SEFAZ.'; },
+      srcK: { s8: 'Regra de validação', moc: 'Regra clássica da NF-e, não alterada pela Reforma Tributária', mocv: 'Verificação estrutural do validador', sch: 'Formato dos campos do leiaute', nt2: 'Regra de validação', rt: 'Verificação de legislação do validador, não é regra de validação da SEFAZ', sim: 'Informação do modo de simulação' },
+      srcL: 'Origem',
       kKey: 'Chave de acesso', kMod: 'Modelo / Série / Número', kEmi: 'Emissão', kAmb: 'Ambiente', prod: 'Produção', hom: 'Homologação', kFin: 'Finalidade',
       deb: 'débito', cred: 'crédito', kEmit: 'Emitente', kDest: 'Destinatário', kItens: 'Itens', kTot: 'vNFTot (com IBS/CBS/IS)', kProt: 'Protocolo', noProt: 'sem protocolo',
       tF: 'Ocorrências', tT: 'Conferência de totais', tD: 'Prévia DANFE · NT 2026.010', tR: 'Regras verificadas',
@@ -1512,6 +1528,8 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       vOk: 'No issues in the rules checked',
       refLbl: 'Rules reference year', refAuto: 'Per dhEmi', refHelp: 'Simulate the 2027 rules on an XML generated today. SEFAZ always validates by the actual dhEmi.',
       sim: function (ry, y) { return '<b>' + ry + ' simulation:</b> XML issued in ' + y + ', validated with the ' + ry + ' rules (rates, vItem/vNFTot, ICMS base, PIS/COFINS, IPI). Has no effect at SEFAZ.'; },
+      srcK: { s8: 'Validation rule', moc: 'Classic NF-e rule, unchanged by the Tax Reform', mocv: 'Validator structural check', sch: 'Layout field format', nt2: 'Validation rule', rt: 'Validator legislation check, not a SEFAZ validation rule', sim: 'Simulation mode notice' },
+      srcL: 'Source',
       kKey: 'Access key', kMod: 'Model / Series / Number', kEmi: 'Issue date', kAmb: 'Environment', prod: 'Production', hom: 'Test (homologação)', kFin: 'Purpose (finNFe)',
       deb: 'debit', cred: 'credit', kEmit: 'Issuer', kDest: 'Recipient', kItens: 'Items', kTot: 'vNFTot (incl. IBS/CBS/IS)', kProt: 'Protocol', noProt: 'no protocol',
       tF: 'Findings', tT: 'Totals check', tD: 'DANFE preview · NT 2026.010', tR: 'Rules checked',
@@ -1610,6 +1628,12 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     return '<span class="nfv-verdict v-ok">' + T('vOk') + '</span>';
   }
 
+  function ruleTip(id) {
+    var s = NFeRTC.ruleSource(id);
+    return T('srcL') + ': ' + s.doc + ' (' + T('srcK')[s.k] + ')';
+  }
+  function ruleSpan(id, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' data-src title="' + esc(ruleTip(id)) + '">' + esc(id) + '</span>'; }
+
   function cell(k, v, w) { return '<div class="cell' + (w ? ' wide' : '') + '"><span class="k">' + esc(k) + '</span><span class="v">' + (v === null || v === undefined || v === '' ? '-' : esc(v)) + '</span></div>'; }
 
   function render(r) {
@@ -1668,7 +1692,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     if (!r.findings.length) return h + '<div class="empty">' + T('none')(r.rulesRun.length) + '</div>';
     h += '<table class="nfv-t"><thead><tr><th>' + T('hType') + '</th><th>' + T('hRule') + '</th><th>cStat</th><th>' + T('hItem') + '</th><th>' + T('hDesc') + '</th></tr></thead><tbody>';
     r.findings.forEach(function (f) {
-      h += '<tr data-sev="' + f.sev + '"><td><span class="sev c-' + f.sev + '">' + SEV[f.sev] + '</span></td><td class="rule">' + esc(f.rule) + '</td><td class="rule">' + esc(f.cStat) + '</td><td class="num">' + esc(f.nItem) + '</td><td>' + esc(f.msg);
+      h += '<tr data-sev="' + f.sev + '"><td><span class="sev c-' + f.sev + '">' + SEV[f.sev] + '</span></td><td class="rule">' + ruleSpan(f.rule) + '</td><td class="rule">' + esc(f.cStat) + '</td><td class="num">' + esc(f.nItem) + '</td><td>' + esc(f.msg);
       if (f.found || f.expected) h += '<div class="fx">' + (f.found ? '<b>' + T('found') + '</b> ' + esc(f.found) + ' ' : '') + (f.expected ? '&nbsp; <b>' + T('expected') + '</b> ' + esc(f.expected) : '') + '</div>';
       if (f.note) h += '<div class="note">' + esc(f.note) + '</div>';
       if (f.path) h += '<span class="path">' + esc(f.path) + '</span>';
@@ -1680,7 +1704,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
   function totalsHtml(r) {
     var h = '<table class="nfv-t"><thead><tr><th>' + T('hRule') + '</th><th>' + T('hField') + '</th><th style="text-align:right">' + T('hXml') + '</th><th style="text-align:right">' + T('hSum') + '</th><th>' + T('hStatus') + '</th></tr></thead><tbody>';
     r.totals.forEach(function (t) {
-      h += '<tr><td class="rule">' + esc(t.rule) + '</td><td>' + esc(t.label) + '</td><td class="num">' + (t.xml === null ? '-' : fmt(t.xml)) + '</td><td class="num">' + fmt(t.calc) + '</td><td>' + (t.ok ? '<span class="ok">OK</span>' : '<span class="bad">' + T('diverge') + '</span>') + '</td></tr>';
+      h += '<tr><td class="rule">' + ruleSpan(t.rule) + '</td><td>' + esc(t.label) + '</td><td class="num">' + (t.xml === null ? '-' : fmt(t.xml)) + '</td><td class="num">' + fmt(t.calc) + '</td><td>' + (t.ok ? '<span class="ok">OK</span>' : '<span class="bad">' + T('diverge') + '</span>') + '</td></tr>';
     });
     return h + '</tbody></table>';
   }
@@ -1712,7 +1736,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     var failed = {};
     r.findings.forEach(function (f) { failed[f.rule] = 1; });
     return '<p class="legend" style="margin-top:0">' + T('rLeg') + '</p><div class="rules-list">' +
-      r.rulesRun.map(function (x) { return '<span class="' + (failed[x] ? 'f' : '') + '">' + esc(x) + '</span>'; }).join('') + '</div>';
+      r.rulesRun.map(function (x) { return ruleSpan(x, failed[x] ? 'f' : ''); }).join('') + '</div>';
   }
 
   function downloadCsv(r) {
