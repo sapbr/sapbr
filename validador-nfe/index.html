@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>body{margin:0;background:#F4F6F3;padding:12px 20px 40px}</style>
+<script>try { var t = localStorage.getItem("calc-reforma-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <style>
@@ -106,11 +107,50 @@
 #sapbr-nfv .nfv-logo{display:inline-block;margin:0 0 14px;line-height:0}
 #sapbr-nfv .nfv-logo img{width:152px;height:auto;display:block}
 #sapbr-nfv .nfv-lang{top:30px}
+#sapbr-nfv .nfv-tools{position:absolute;right:0;top:30px;display:flex;gap:8px;align-items:center}
+#sapbr-nfv .nfv-tools .nfv-lang{position:static}
+#sapbr-nfv .nfv-theme{font-family:inherit;font-weight:700;font-size:.8rem;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--muted);padding:5px 10px;cursor:pointer;white-space:nowrap}
+#sapbr-nfv .nfv-theme:hover{color:var(--ink)}
+#sapbr-nfv h2.nfv-title{padding-right:240px}
+@media (max-width:640px){#sapbr-nfv .nfv-tools{position:static;margin:0 0 12px}#sapbr-nfv h2.nfv-title{padding-right:0}}
+:root[data-theme="dark"] body{background:#0F1A16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:#0F1A16}
+:root:not([data-theme="light"]) #sapbr-nfv{--ink:#E3ECE7;--green:#5CC795;--leaf:#5CC795;--muted:#9FB0A8;--rule:#2F3E38;--paper:#1C2A24;--white:#16231E;--red:#FF8F85;--redbg:#3A1E1C;--amber:#E8C766;--amberbg:#342C12;--blue:#94C4F0;--bluebg:#172A3B;color-scheme:dark}
+:root:not([data-theme="light"]) #sapbr-nfv .nfv-drop.over,:root:not([data-theme="light"]) #sapbr-nfv button.nfv-btn.ghost:hover{background:#1F3A2E}
+:root:not([data-theme="light"]) #sapbr-nfv button.nfv-btn{color:#0F1A16}
+:root:not([data-theme="light"]) #sapbr-nfv button.nfv-btn:hover{background:#7AD6AA}
+:root:not([data-theme="light"]) #sapbr-nfv button.nfv-btn.ghost{color:var(--green)}
+:root:not([data-theme="light"]) #sapbr-nfv textarea.nfv-paste,:root:not([data-theme="light"]) #sapbr-nfv .nfv-card,:root:not([data-theme="light"]) #sapbr-nfv .nfv-lang button,:root:not([data-theme="light"]) #sapbr-nfv .nfv-ref-b button,:root:not([data-theme="light"]) #sapbr-nfv .nfv-theme{background:var(--white)}
+:root:not([data-theme="light"]) #sapbr-nfv .nfv-card{box-shadow:6px 6px 0 #0A110E}
+:root:not([data-theme="light"]) #sapbr-nfv .v-ok,:root:not([data-theme="light"]) #sapbr-nfv .rules-list span{background:#173226}
+:root:not([data-theme="light"]) #sapbr-nfv .c-erro{border-color:#6B2C27}:root:not([data-theme="light"]) #sapbr-nfv .c-futura{border-color:#5E5020}
+:root:not([data-theme="light"]) #sapbr-nfv .c-alerta{background:#3A2712;color:#F5B36B;border-color:#6B4A20}:root:not([data-theme="light"]) #sapbr-nfv .c-info{border-color:#2B4A66}
+:root:not([data-theme="light"]) #sapbr-nfv .danfe .new,:root:not([data-theme="light"]) #sapbr-nfv .nfv-sim{background:#2B2614}
+:root:not([data-theme="light"]) #sapbr-nfv .nfv-sim{border-color:#5E5020}
+:root:not([data-theme="light"]) #sapbr-nfv .nfv-lang button[aria-pressed=true],:root:not([data-theme="light"]) #sapbr-nfv .nfv-ref-b button[aria-pressed=true]{background:var(--green);color:#0F1A16}
+:root:not([data-theme="light"]) #sapbr-nfv a{color:var(--green)}
+:root:not([data-theme="light"]) #sapbr-nfv .nfv-logo img{filter:brightness(0) invert(1) opacity(.92)}
+}
+:root[data-theme="dark"] #sapbr-nfv{--ink:#E3ECE7;--green:#5CC795;--leaf:#5CC795;--muted:#9FB0A8;--rule:#2F3E38;--paper:#1C2A24;--white:#16231E;--red:#FF8F85;--redbg:#3A1E1C;--amber:#E8C766;--amberbg:#342C12;--blue:#94C4F0;--bluebg:#172A3B;color-scheme:dark}
+:root[data-theme="dark"] #sapbr-nfv .nfv-drop.over,:root[data-theme="dark"] #sapbr-nfv button.nfv-btn.ghost:hover{background:#1F3A2E}
+:root[data-theme="dark"] #sapbr-nfv button.nfv-btn{color:#0F1A16}
+:root[data-theme="dark"] #sapbr-nfv button.nfv-btn:hover{background:#7AD6AA}
+:root[data-theme="dark"] #sapbr-nfv button.nfv-btn.ghost{color:var(--green)}
+:root[data-theme="dark"] #sapbr-nfv textarea.nfv-paste,:root[data-theme="dark"] #sapbr-nfv .nfv-card,:root[data-theme="dark"] #sapbr-nfv .nfv-lang button,:root[data-theme="dark"] #sapbr-nfv .nfv-ref-b button,:root[data-theme="dark"] #sapbr-nfv .nfv-theme{background:var(--white)}
+:root[data-theme="dark"] #sapbr-nfv .nfv-card{box-shadow:6px 6px 0 #0A110E}
+:root[data-theme="dark"] #sapbr-nfv .v-ok,:root[data-theme="dark"] #sapbr-nfv .rules-list span{background:#173226}
+:root[data-theme="dark"] #sapbr-nfv .c-erro{border-color:#6B2C27}:root[data-theme="dark"] #sapbr-nfv .c-futura{border-color:#5E5020}
+:root[data-theme="dark"] #sapbr-nfv .c-alerta{background:#3A2712;color:#F5B36B;border-color:#6B4A20}:root[data-theme="dark"] #sapbr-nfv .c-info{border-color:#2B4A66}
+:root[data-theme="dark"] #sapbr-nfv .danfe .new,:root[data-theme="dark"] #sapbr-nfv .nfv-sim{background:#2B2614}
+:root[data-theme="dark"] #sapbr-nfv .nfv-sim{border-color:#5E5020}
+:root[data-theme="dark"] #sapbr-nfv .nfv-lang button[aria-pressed=true],:root[data-theme="dark"] #sapbr-nfv .nfv-ref-b button[aria-pressed=true]{background:var(--green);color:#0F1A16}
+:root[data-theme="dark"] #sapbr-nfv a{color:var(--green)}
+:root[data-theme="dark"] #sapbr-nfv .nfv-logo img{filter:brightness(0) invert(1) opacity(.92)}
 </style>
 <div id="sapbr-nfv">
   <div class="nfv-head">
     <a class="nfv-logo" href="https://sapbr.com" aria-label="SAPBR Technologies"><img src="https://sapbrazil.wordpress.com/wp-content/uploads/2026/11/image-1.png?w=300" alt="SAPBR Technologies" width="152" height="48"></a>
-    <div class="nfv-lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="en" aria-pressed="true">EN</button></div>
+    <div class="nfv-tools"><button type="button" class="nfv-theme" aria-pressed="false"></button><div class="nfv-lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="en" aria-pressed="true">EN</button></div></div>
     <h2 class="nfv-title" data-i18n="title">Validador de XML NF-e · Reforma Tributária</h2>
     <p class="nfv-sub" data-i18n="sub">Envie o XML da NF-e ou NFC-e (com ou sem protocolo) e veja as rejeições previstas para IBS, CBS e IS, o valor líquido e os totais, com a prévia do novo quadro do DANFE.</p>
     <ul class="nfv-nts">
@@ -1514,7 +1554,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       dItems: 'Dados dos produtos / serviços', dH: ['Item / Descrição', 'CST / CFOP', 'Qtd / Un', 'Vlr total', 'Bases de cálculo', 'Alíquotas', 'Valor dos tributos'],
       dLeg: 'Campos em destaque são novos na NT 2026.010 (DANFE retrato, produção em 01/12/2026). * alíquota efetiva (pAliqEfet), impressa quando o grupo gRed é informado (redução de alíquota ou compra governamental). Campos sem informação no XML não devem ser impressos.',
       rLeg: 'Regras aplicáveis a este XML. Verde: sem ocorrência. Vermelho: com ocorrência.',
-      calc: 'Calculadora da Reforma Tributária'
+      calc: 'Calculadora da Reforma Tributária', themeDark: 'Modo escuro', themeLight: 'Modo claro', themeT: 'Alterna entre o modo claro e o escuro, independente do tema do navegador.'
     },
     en: {
       title: 'NF-e XML Validator · Brazil Tax Reform',
@@ -1547,7 +1587,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       dItems: 'Products / services', dH: ['Item / Description', 'CST / CFOP', 'Qty / Unit', 'Total', 'Tax bases', 'Rates', 'Tax amounts'],
       dLeg: 'Highlighted fields are new in NT 2026.010 (portrait DANFE, production on 12/01/2026). * effective rate (pAliqEfet), printed when the gRed group is present (rate reduction or government purchase). Fields with no data in the XML must not be printed.',
       rLeg: 'Rules that apply to this XML. Green: no issue. Red: issue found.',
-      calc: 'Tax Reform Calculator'
+      calc: 'Tax Reform Calculator', themeDark: 'Dark mode', themeLight: 'Light mode', themeT: 'Switches between light and dark mode, regardless of the browser setting.'
     }
   };
   var lang = 'en';
@@ -1557,7 +1597,20 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     if (qp === 'en' || qp === 'pt') lang = qp; else if (sv === 'en' || sv === 'pt') lang = sv;
   } catch (e) {}
   function T(k) { return I18N[lang][k]; }
+  var THEME_KEY = 'calc-reforma-theme';
+  var themeBtn = root.querySelector('.nfv-theme');
+  function sysDark() { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+  function isDark() { var t = document.documentElement.dataset.theme; return t ? t === 'dark' : sysDark(); }
+  function paintTheme() { if (!themeBtn) return; var d = isDark(); themeBtn.textContent = T(d ? 'themeLight' : 'themeDark'); themeBtn.setAttribute('aria-pressed', String(d)); themeBtn.title = T('themeT'); }
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    var t = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    paintTheme();
+  });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { if (!document.documentElement.dataset.theme) paintTheme(); }); }
   function applyLang() {
+    paintTheme();
     root.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
     root.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = T(el.getAttribute('data-i18n-html')); });
     root.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph'))); });
