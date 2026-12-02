@@ -43,6 +43,7 @@ jobs:
           mkdir -p _site
           python scripts/build_data.py rfb-regime-regular rfb-simples-nacional _site/data.json
           cp index.html README.md _site/
+          cp -r validador-nfe _site/
 
       - uses: actions/configure-pages@v5
 

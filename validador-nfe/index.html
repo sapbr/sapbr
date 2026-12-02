@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validador de XML NF-e · Reforma Tributária (IBS/CBS/IS) · SAPBR</title>
+<meta name="description" content="Valide o XML da NF-e/NFC-e contra as regras da NT 2025.002-RTC v1.53, NT 2026.008 v1.01 e NT 2026.010. Processamento local no navegador.">
+<link rel="icon" href="https://sapbrazil.wordpress.com/wp-content/uploads/2025/05/logo-sapbr-no-bg-small.png?w=64">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F6F3;padding:12px 20px 40px}</style>
+</head>
+<body>
+<style>
+#sapbr-nfv{--ink:#0D3D2B;--green:#1A6C48;--leaf:#288B5F;--gold:#D9C24A;--muted:#4F605A;--rule:#C5CFC9;--paper:#F4F6F3;--white:#fff;--red:#A3261B;--redbg:#FBECEA;--amber:#8A6A00;--amberbg:#FBF5DA;--blue:#1E4E79;--bluebg:#E8F0F7;
+  font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:15px;line-height:1.5;max-width:1180px;margin:0 auto;box-sizing:border-box}
+#sapbr-nfv *,#sapbr-nfv *::before,#sapbr-nfv *::after{box-sizing:border-box}
+#sapbr-nfv .nfv-head{border-top:5px solid transparent;border-image:linear-gradient(90deg,#0D3D2B 0%,#1C714C 50%,#288B5F 75%,#C2BC53 100%) 1;padding:22px 0 14px}
+#sapbr-nfv h2.nfv-title{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.015em;line-height:1.1;margin:0 0 6px;color:var(--ink)}
+#sapbr-nfv .nfv-sub{color:var(--muted);margin:0 0 10px;max-width:52em}
+#sapbr-nfv .nfv-nts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+#sapbr-nfv .nfv-nts li{font-size:.78rem;font-weight:600;border:1px solid var(--rule);background:var(--white);border-radius:3px;padding:3px 8px;color:var(--muted)}
+#sapbr-nfv .nfv-drop{margin-top:18px;border:1.5px dashed var(--green);background:var(--white);border-radius:6px;padding:28px 18px;text-align:center;cursor:pointer;transition:background .15s}
+#sapbr-nfv .nfv-drop.over{background:#E6F1EB}
+#sapbr-nfv .nfv-drop strong{display:block;font-size:1.1rem;margin-bottom:4px}
+#sapbr-nfv .nfv-drop span{color:var(--muted);font-size:.9rem}
+#sapbr-nfv .nfv-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0;align-items:center}
+#sapbr-nfv button.nfv-btn{font-family:inherit;font-weight:600;font-size:.92rem;border-radius:6px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--green);background:var(--green);color:#fff}
+#sapbr-nfv button.nfv-btn:hover{background:#145638}
+#sapbr-nfv button.nfv-btn.ghost{background:transparent;color:var(--green)}
+#sapbr-nfv button.nfv-btn.ghost:hover{background:#E6F1EB}
+#sapbr-nfv button:focus-visible,#sapbr-nfv textarea:focus-visible,#sapbr-nfv .nfv-drop:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#sapbr-nfv .nfv-privacy{font-size:.82rem;color:var(--muted);margin-left:auto}
+#sapbr-nfv .nfv-privacy b{color:var(--green)}
+#sapbr-nfv textarea.nfv-paste{width:100%;min-height:150px;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;border:1px solid var(--rule);border-radius:6px;padding:10px;background:#fff;color:var(--ink)}
+#sapbr-nfv .nfv-hidden{display:none!important}
+#sapbr-nfv .nfv-card{background:#fff;border:1.5px solid var(--ink);margin-top:22px;box-shadow:6px 6px 0 var(--rule)}
+#sapbr-nfv .nfv-card-h{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ink)}
+#sapbr-nfv .nfv-file{font-weight:700;font-size:1.05rem;word-break:break-all;flex:1 1 260px}
+#sapbr-nfv .nfv-verdict{font-weight:700;font-size:.85rem;padding:5px 10px;border-radius:3px;white-space:nowrap}
+#sapbr-nfv .v-ok{background:#E3F2EA;color:var(--green)}
+#sapbr-nfv .v-bad{background:var(--redbg);color:var(--red)}
+#sapbr-nfv .v-warn{background:var(--amberbg);color:var(--amber)}
+#sapbr-nfv .nfv-chips{display:flex;gap:6px;flex-wrap:wrap}
+#sapbr-nfv .chip{font-size:.78rem;font-weight:600;padding:3px 8px;border-radius:12px;border:1px solid transparent;cursor:pointer;background:none;font-family:inherit}
+#sapbr-nfv .chip.off{opacity:.38}
+#sapbr-nfv .c-erro{background:var(--redbg);color:var(--red);border-color:#E9B8B2}
+#sapbr-nfv .c-futura{background:var(--amberbg);color:var(--amber);border-color:#E8D88E}
+#sapbr-nfv .c-alerta{background:#FFF0E0;color:#8A4B00;border-color:#F0C999}
+#sapbr-nfv .c-info{background:var(--bluebg);color:var(--blue);border-color:#B9CDE0}
+#sapbr-nfv .nfv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--ink)}
+#sapbr-nfv .nfv-grid .cell{padding:8px 12px 10px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-width:0}
+#sapbr-nfv .k{display:block;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+#sapbr-nfv .v{display:block;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-all;margin-top:2px}
+#sapbr-nfv .nfv-tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);overflow-x:auto}
+#sapbr-nfv .nfv-tab{font-family:inherit;font-weight:600;font-size:.9rem;background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;cursor:pointer;color:var(--muted);white-space:nowrap}
+#sapbr-nfv .nfv-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--green)}
+#sapbr-nfv .nfv-panel{padding:14px 16px;overflow-x:auto}
+#sapbr-nfv table.nfv-t{width:100%;border-collapse:collapse;font-size:.86rem}
+#sapbr-nfv table.nfv-t th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:1.5px solid var(--ink);padding:6px 8px;white-space:nowrap}
+#sapbr-nfv table.nfv-t td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+#sapbr-nfv table.nfv-t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sapbr-nfv .rule{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:600;white-space:nowrap}
+#sapbr-nfv .sev{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap}
+#sapbr-nfv .path{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;color:var(--muted);word-break:break-all;margin-top:3px}
+#sapbr-nfv .fx{font-size:.8rem;margin-top:4px}
+#sapbr-nfv .fx b{font-weight:600;color:var(--muted)}
+#sapbr-nfv .note{font-size:.78rem;color:var(--muted);margin-top:3px;font-style:italic}
+#sapbr-nfv .src{font-size:.72rem;color:var(--muted)}
+#sapbr-nfv .ok{color:var(--green);font-weight:700}
+#sapbr-nfv .bad{color:var(--red);font-weight:700}
+#sapbr-nfv .empty{padding:18px;color:var(--green);font-weight:600}
+#sapbr-nfv .rules-list{display:flex;flex-wrap:wrap;gap:5px}
+#sapbr-nfv .rules-list span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;padding:2px 6px;border-radius:3px;background:#E3F2EA;color:var(--green)}
+#sapbr-nfv .rules-list span.f{background:var(--redbg);color:var(--red)}
+#sapbr-nfv .danfe{border:1.5px solid var(--ink);font-size:.82rem}
+#sapbr-nfv .danfe .sec{font-weight:700;font-size:.72rem;text-transform:uppercase;background:var(--paper);padding:5px 10px;border-bottom:1px solid var(--ink);border-top:1px solid var(--ink)}
+#sapbr-nfv .danfe .sec:first-child{border-top:0}
+#sapbr-nfv .danfe .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#sapbr-nfv .danfe .row .cell{padding:6px 10px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#sapbr-nfv .danfe .row .cell:nth-child(4n){border-right:0}
+#sapbr-nfv .danfe .new{background:#FFFBEA}
+#sapbr-nfv .danfe .items td{font-size:.76rem;line-height:1.35}
+#sapbr-nfv .danfe .efet{color:var(--green);font-weight:700}
+#sapbr-nfv .legend{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+#sapbr-nfv .nfv-foot{font-size:.8rem;color:var(--muted);border-top:1px solid var(--rule);margin-top:26px;padding-top:12px}
+#sapbr-nfv .nfv-foot p{margin:0 0 6px}
+#sapbr-nfv .nfv-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+@media (max-width:640px){#sapbr-nfv .danfe .row{grid-template-columns:repeat(2,minmax(0,1fr))}#sapbr-nfv .nfv-privacy{margin-left:0}}
+#sapbr-nfv .nfv-head{position:relative}
+#sapbr-nfv .nfv-lang{position:absolute;right:0;top:22px;display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+#sapbr-nfv .nfv-lang button{font-family:inherit;font-weight:700;font-size:.8rem;border:0;background:#fff;color:var(--muted);padding:5px 10px;cursor:pointer}
+#sapbr-nfv .nfv-lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+#sapbr-nfv h2.nfv-title{padding-right:90px}
+#sapbr-nfv .nfv-grid .cell.wide{grid-column:span 2}
+@media (max-width:520px){#sapbr-nfv .nfv-grid .cell.wide{grid-column:auto}}
+</style>
+<div id="sapbr-nfv">
+  <div class="nfv-head">
+    <div class="nfv-lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <h2 class="nfv-title" data-i18n="title">Validador de XML NF-e · Reforma Tributária</h2>
+    <p class="nfv-sub" data-i18n="sub">Envie o XML da NF-e ou NFC-e (com ou sem protocolo) e veja as rejeições previstas para IBS, CBS e IS, o valor líquido e os totais, com a prévia do novo quadro do DANFE.</p>
+    <ul class="nfv-nts">
+      <li>NT 2025.002-RTC v1.53</li>
+      <li>NT 2026.008 v1.01 · Valor Líquido</li>
+      <li>NT 2026.010 v1.00 · DANFE RTC</li>
+    </ul>
+  </div>
+
+  <div class="nfv-drop" tabindex="0" role="button" aria-label="Selecionar arquivos XML">
+    <strong data-i18n="drop1">Arraste os arquivos XML aqui</strong>
+    <span data-i18n="drop2">ou clique para selecionar (vários arquivos de uma vez são aceitos)</span>
+    <input type="file" class="nfv-hidden nfv-input" accept=".xml,text/xml,application/xml" multiple>
+  </div>
+
+  <div class="nfv-actions">
+    <button type="button" class="nfv-btn ghost nfv-toggle-paste" data-i18n="paste">Colar XML</button>
+    <button type="button" class="nfv-btn ghost nfv-sample" data-i18n="sample">Carregar exemplo com erros</button>
+    <button type="button" class="nfv-btn ghost nfv-clear nfv-hidden" data-i18n="clear">Limpar resultados</button>
+    <span class="nfv-privacy" data-i18n-html="privacy"><b>Privacidade:</b> o XML é lido no seu navegador. Nenhum dado é enviado a servidor.</span>
+  </div>
+  <div class="nfv-paste-wrap nfv-hidden">
+    <textarea class="nfv-paste" spellcheck="false" data-i18n-ph="pastePh" placeholder="Cole aqui o conteúdo do XML (NFe ou nfeProc)"></textarea>
+    <div class="nfv-actions"><button type="button" class="nfv-btn nfv-validate-paste" data-i18n="validatePaste">Validar XML colado</button></div>
+  </div>
+
+  <div class="nfv-results" aria-live="polite"></div>
+
+  <div class="nfv-foot">
+    <p data-i18n-html="foot1"><b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar.</p>
+    <p data-i18n="foot2">Fora do escopo: validação contra o XSD oficial, assinatura digital, regras que dependem do banco de dados da SEFAZ e indicadores das tabelas de CST/cClassTrib/cCredPres (ind_gRed, ind_gDif, ind_gTribRegular etc.). A conferência CST x cClassTrib é estrutural (três primeiros dígitos). Ferramenta de apoio, sem valor fiscal: a autorização é sempre da SEFAZ.</p>
+    <p>SAPBR Technologies · <a href="https://sapbr.com">sapbr.com</a> · <a href="https://sapbr.github.io/sapbr/" data-i18n="calc">Calculadora da Reforma Tributária</a> · v<span class="nfv-ver"></span></p>
+  </div>
+</div>
+<script>
+/* SAPBR NF-e RTC Validator - core rules engine
+ * Fontes: NT 2025.002-RTC v1.53, NT 2026.008 v1.01, NT 2026.010 v1.00
+ * Executa 100% no navegador. Nenhum dado é enviado a servidor.
+ */
+var NFeRTC = (function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var NS = 'http://www.portalfiscal.inf.br/nfe';
+
+  /* ---------- helpers DOM (funcionam no browser e no xmldom) ---------- */
+  function ch(el, name) {
+    if (!el) return null;
+    for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 1 && n.localName === name) return n;
+    return null;
+  }
+  function chs(el, name) {
+    var out = [];
+    if (!el) return out;
+    for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 1 && (!name || n.localName === name)) out.push(n);
+    return out;
+  }
+  function p(el, path) {
+    if (!el) return null;
+    var parts = path.split('/');
+    var cur = el;
+    for (var i = 0; i < parts.length && cur; i++) cur = ch(cur, parts[i]);
+    return cur;
+  }
+  function desc(el, name) {
+    var out = [];
+    if (!el) return out;
+    var list = el.getElementsByTagNameNS ? el.getElementsByTagNameNS('*', name) : el.getElementsByTagName(name);
+    for (var i = 0; i < list.length; i++) out.push(list[i]);
+    return out;
+  }
+  function d1(el, name) { var a = desc(el, name); return a.length ? a[0] : null; }
+  function t(el, path) {
+    var e = path ? p(el, path) : el;
+    if (!e) return null;
+    var s = e.textContent;
+    return s == null ? null : String(s).trim();
+  }
+  function num(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var x = Number(v);
+    return isNaN(x) ? null : x;
+  }
+  function n(el, path) { return num(t(el, path)); }
+  function z(x) { return x === null || x === undefined ? 0 : x; }
+  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r4(x) { return Math.round((x + Number.EPSILON) * 10000) / 10000; }
+  function fmt(x, d) {
+    if (x === null || x === undefined || isNaN(x)) return '-';
+    d = d === undefined ? 2 : d;
+    return Number(x).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function diff(a, b, tol) { return Math.abs(r4(z(a) - z(b))) > tol + 1e-9; }
+  function sum(arr) { var s = 0; for (var i = 0; i < arr.length; i++) s += z(arr[i]); return r2(s); }
+  function sumDesc(el, name) { return sum(desc(el, name).map(function (e) { return num(t(e)); })); }
+  function pathOf(el) {
+    var parts = [];
+    while (el && el.nodeType === 1) {
+      var nm = el.localName;
+      if (nm === 'det' && el.getAttribute && el.getAttribute('nItem')) nm += '[' + el.getAttribute('nItem') + ']';
+      parts.unshift(nm);
+      if (nm === 'infNFe') break;
+      el = el.parentNode;
+    }
+    return parts.join('/');
+  }
+
+  /* ---------- chave de acesso / CNPJ (alfanumérico) ---------- */
+  function charVal(c) { return c.charCodeAt(0) - 48; }
+  function mod11Dv(body) {
+    var s = 0, w = 2;
+    for (var i = body.length - 1; i >= 0; i--) {
+      s += charVal(body[i]) * w;
+      w = w === 9 ? 2 : w + 1;
+    }
+    var r = s % 11;
+    return (r === 0 || r === 1) ? 0 : 11 - r;
+  }
+  function keyDvOk(k) { return /^[0-9A-Z]{43}[0-9]$/.test(k) && mod11Dv(k.substr(0, 43)) === Number(k[43]); }
+  function parseKey(k) {
+    return {
+      cUF: k.substr(0, 2), aamm: k.substr(2, 4), aa: k.substr(2, 2), mm: k.substr(4, 2), doc: k.substr(6, 14),
+      mod: k.substr(20, 2), serie: k.substr(22, 3), nNF: k.substr(25, 9), tpEmis: k.substr(34, 1),
+      cNF: k.substr(35, 8), dv: k.substr(43, 1)
+    };
+  }
+  function cnpjOk(c) {
+    if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(c) || /^0+$/.test(c)) return false;
+    function dv(base) {
+      var s = 0, w = 2;
+      for (var i = base.length - 1; i >= 0; i--) { s += charVal(base[i]) * w; w = w === 9 ? 2 : w + 1; }
+      var r = s % 11; return r < 2 ? 0 : 11 - r;
+    }
+    var d1v = dv(c.substr(0, 12)), d2v = dv(c.substr(0, 12) + d1v);
+    return c.substr(12) === String(d1v) + String(d2v);
+  }
+  function cpfOk(c) {
+    if (!/^[0-9]{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
+    function dv(base, f) { var s = 0; for (var i = 0; i < base.length; i++) s += Number(base[i]) * (f - i); var r = (s * 10) % 11; return r === 10 ? 0 : r; }
+    return dv(c.substr(0, 9), 10) === Number(c[9]) && dv(c.substr(0, 10), 11) === Number(c[10]);
+  }
+  var UF_CODES = ['11', '12', '13', '14', '15', '16', '17', '21', '22', '23', '24', '25', '26', '27', '28', '29', '31', '32', '33', '35', '41', '42', '43', '50', '51', '52', '53'];
+  var UF_SIGLA = { '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO', '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA', '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP', '41': 'PR', '42': 'SC', '43': 'RS', '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF' };
+
+  /* ---------- tabelas extraídas das NTs ---------- */
+  // Áreas incentivadas (UB56-10 Exc.3, UB66a-20, C22-10)
+  var AREAS = {
+    ZFM: ['1301902', '1302603', '1303569'],
+    ALC1: ['1304062'], ALC2: ['1100106'], ALC3: ['1400100', '1400159'],
+    ALC4: ['1600303', '1600600'], ALC5: ['1200104', '1200252', '1200203']
+  };
+  function areaOf(cMun) { for (var a in AREAS) if (AREAS[a].indexOf(cMun) >= 0) return a; return null; }
+  function ncmExcluidoZFM(ncm) {
+    if (!ncm) return false;
+    if (/^93|^24|^8703/.test(ncm)) return true;
+    var q4 = Number(ncm.substr(0, 4));
+    if (q4 >= 2203 && q4 <= 2208) return true;
+    if (/^33/.test(ncm) && !(q4 >= 3303 && q4 <= 3307)) return true;
+    return false;
+  }
+  // UB14-60 / UB14-70 / UB14-80
+  var CCLASS_DEB_CRED = {
+    '410030': { deb: ['07'], cred: [] }, '800001': { deb: ['05'], cred: ['05'] }, '800002': { deb: ['01'], cred: [] },
+    '810001': { deb: [], cred: ['02'] }, '811001': { deb: ['02'], cred: [] }, '811002': { deb: ['03'], cred: [] },
+    '811003': { deb: ['08'], cred: [] }
+  };
+  var DEB_TO_CCLASS = { '01': '800002', '02': '811001', '03': '811002', '05': '800001', '07': '410030', '08': '811003' };
+  var CRED_TO_CCLASS = { '02': '810001', '05': '800001' };
+  var FIN = { '1': 'NF-e normal', '2': 'Complementar', '3': 'Ajuste', '4': 'Devolução', '5': 'Nota de crédito', '6': 'Nota de débito' };
+  var TP_DEB = { '01': 'Transferência de créditos para Cooperativas', '02': 'Anulação de Crédito por Saídas Imunes/Isentas', '03': 'Débitos de notas fiscais não processadas na apuração', '04': 'Multa e juros', '05': 'Transferência de crédito na sucessão', '06': 'Pagamento antecipado', '07': 'Perda em estoque', '08': 'Desenquadramento do SN' };
+  var TP_CRED = { '01': 'Multa e juros', '02': 'Apropriação de crédito presumido de IBS na ZFM', '03': 'Retorno por recusa total / não localização', '04': 'Redução de valores', '05': 'Transferência de crédito na sucessão', '06': 'Retorno por recusa parcial' };
+  var CRT = { '1': '1 - Simples Nacional', '2': '2 - Simples Nacional, excesso de sublimite', '3': '3 - Regime Normal', '4': '4 - MEI' };
+
+  /* ---------- padrões de schema (tipos usados no leiaute) ---------- */
+  var RX = {
+    '13v2': /^(0|0\.[0-9]{2}|[1-9][0-9]{0,12}(\.[0-9]{2})?)$/,
+    '3v2-4': /^(0|0\.[0-9]{2,4}|[1-9][0-9]{0,2}(\.[0-9]{2,4})?)$/,
+    '11v0-4': /^(0|0\.[0-9]{1,4}|[1-9][0-9]{0,10}(\.[0-9]{1,4})?)$/,
+    '11v0-10': /^(0|0\.[0-9]{1,10}|[1-9][0-9]{0,10}(\.[0-9]{1,10})?)$/,
+    CST: /^[0-9]{3}$/, CCT: /^[0-9]{6}$/, AAAAMM: /^[0-9]{4}-(0[1-9]|1[0-2])$/, KEY: /^[0-9A-Z]{43}[0-9]$/
+  };
+  var FIELD_TYPES = {
+    // 13v2
+    vBCIS: '13v2', vIS: '13v2', vBC: '13v2', vDif: '13v2', vDevTrib: '13v2', vIBSUF: '13v2', vIBSMun: '13v2', vIBS: '13v2', vCBS: '13v2',
+    vTribRegCBS: '13v2', vTribRegIBSUF: '13v2', vTribRegIBSMun: '13v2', vTribIBSUF: '13v2', vTribIBSMun: '13v2', vTribCBS: '13v2',
+    vIBSMono: '13v2', vIBSMonoReten: '13v2', vIBSMonoRet: '13v2', vIBSDiferenca: '13v2', vBCMono: '13v2', vIBSMonoUF: '13v2', vIBSMonoMun: '13v2',
+    vBCMonoReten: '13v2', vCBSMono: '13v2', vCBSMonoReten: '13v2', vCBSMonoRet: '13v2', vCBSDiferenca: '13v2', vTotIBSMonoItem: '13v2', vTotCBSMonoItem: '13v2',
+    vIBSEstCred: '13v2', vCBSEstCred: '13v2', vBCCredPres: '13v2', vCredPres: '13v2', vCredPresCondSus: '13v2', vCredPresIBSZFM: '13v2',
+    vItem: '13v2', vBCIBSCBS: '13v2', vNFTot: '13v2', vProdLiq: '13v2', vProdLiqTot: '13v2', vICMSPrevisto: '13v2',
+    // 3v2-4
+    pIS: '3v2-4', adRemIS: '3v2-4', pIBSUF: '3v2-4', pIBSMun: '3v2-4', pCBS: '3v2-4', pDif: '3v2-4', pDevTrib: '3v2-4', pRedAliq: '3v2-4', pAliqEfet: '3v2-4',
+    pAliqEfetRegCBS: '3v2-4', pAliqEfetRegIBSUF: '3v2-4', pAliqEfetRegIBSMun: '3v2-4', pAliqIBSUF: '3v2-4', pAliqIBSMun: '3v2-4', pAliqCBS: '3v2-4',
+    adRemIBS: '3v2-4', adRemIBSReten: '3v2-4', adRemCBS: '3v2-4', adRemCBSReten: '3v2-4', pAliqMonoUF: '3v2-4', pAliqMonoMun: '3v2-4', pAliqMonoReten: '3v2-4', pAliqMonoCBS: '3v2-4',
+    pCredPres: '3v2-4', pRedutor: '3v2-4',
+    // 11v0-4
+    qBCMono: '11v0-4', qBCMonoReten: '11v0-4', qBCBioComb: '11v0-4',
+    vUnComLiq: '11v0-10',
+    CST: 'CST', CSTReg: 'CST', CSTIS: 'CST', cClassTrib: 'CCT', cClassTribReg: 'CCT', cClassTribIS: 'CCT', competApur: 'AAAAMM'
+  };
+  // grupos onde os tipos acima se aplicam (evita conflito com tags homônimas do ICMS, ex.: vBC)
+  var RTC_GROUPS = ['IS', 'IBSCBS', 'IBSCBSTot', 'ISTot', 'I11a', 'ICMSPrevistoPagtoAntecip'];
+
+  /* ---------- contexto ---------- */
+  function Ctx(doc, fileName) {
+    this.doc = doc; this.fileName = fileName; this.findings = []; this.ran = {}; this.info = {};
+  }
+  Ctx.prototype.run = function (rule) { this.ran[rule] = (this.ran[rule] || 0) + 1; };
+  Ctx.prototype.add = function (sev, rule, cStat, msg, opts) {
+    opts = opts || {};
+    this.findings.push({
+      sev: sev, rule: rule, cStat: cStat || '', msg: msg, nItem: opts.nItem || '', path: opts.path || '',
+      found: opts.found === undefined ? '' : String(opts.found), expected: opts.expected === undefined ? '' : String(opts.expected),
+      source: opts.source || 'NT 2025.002 v1.53', note: opts.note || ''
+    });
+  };
+
+  /* ---------- validação principal ---------- */
+  function validate(xmlText, fileName, env) {
+    env = env || {};
+    var today = env.today ? new Date(env.today) : new Date();
+    var ctx = new Ctx(null, fileName);
+    ctx.today = today;
+    var parser = env.parser || new DOMParser();
+    var doc;
+    xmlText = String(xmlText || '').replace(/^﻿/, '');
+    try { doc = parser.parseFromString(xmlText, 'application/xml'); } catch (e) { doc = null; }
+    var perr = doc ? (doc.getElementsByTagName('parsererror')[0] || null) : null;
+    ctx.run('XML-01');
+    if (!doc || perr || !doc.documentElement) {
+      ctx.add('erro', 'XML-01', '215', 'XML mal formado: o arquivo não pôde ser interpretado.', { found: perr ? perr.textContent.replace(/This page contains the following errors:|Below is a rendering of the page up to the first error\.?/g, '').trim().slice(0, 300) : 'documento vazio', source: 'MOC' });
+      return finish(ctx);
+    }
+    ctx.doc = doc;
+    var root = doc.documentElement;
+    var infNFe = d1(root, 'infNFe');
+    ctx.run('XML-02');
+    if (!infNFe) {
+      ctx.add('erro', 'XML-02', '225', 'Elemento infNFe não encontrado. O arquivo não parece ser uma NF-e/NFC-e (raiz esperada: NFe ou nfeProc).', { found: '<' + root.localName + '>', source: 'MOC' });
+      return finish(ctx);
+    }
+    var nfeEl = infNFe.parentNode;
+    ctx.run('XML-03');
+    if (root.namespaceURI !== NS && (!nfeEl || nfeEl.namespaceURI !== NS)) {
+      ctx.add('erro', 'XML-03', '598', 'Namespace diferente do padrão da NF-e.', { found: nfeEl ? (nfeEl.namespaceURI || '(nenhum)') : '', expected: NS, source: 'MOC' });
+    }
+    ctx.run('XML-04');
+    var versao = infNFe.getAttribute('versao');
+    if (versao !== '4.00') ctx.add('alerta', 'XML-04', '239', 'Versão do leiaute diferente de 4.00.', { found: versao, expected: '4.00', source: 'MOC' });
+
+    var X = buildModel(infNFe);
+    ctx.X = X;
+    ctx.info = {
+      chave: X.key, mod: X.mod, serie: X.serie, nNF: X.nNF, dhEmi: X.dhEmi, tpAmb: X.tpAmb, finNFe: X.finNFe,
+      finDesc: FIN[X.finNFe] || '', tpNF: X.tpNF, tpNFDebito: X.tpNFDebito, tpNFCredito: X.tpNFCredito,
+      emit: X.emitNome, emitDoc: X.emitDoc, emitUF: X.emitUF, crt: X.crt, dest: X.destNome, destDoc: X.destDoc,
+      nItens: X.items.length, autorizada: !!X.prot, cStatProt: X.protStat, vNF: X.vNF, vNFTot: X.vNFTot
+    };
+
+    checkKey(ctx, X);
+    checkSchemaTypes(ctx, infNFe);
+    checkGroupB(ctx, X);
+    checkGroupBB(ctx, X);
+    checkGroupCE(ctx, X);
+    X.items.forEach(function (it) { checkItem(ctx, X, it); });
+    checkCrossItems(ctx, X);
+    checkTotals(ctx, X);
+    ctx.danfe = buildDanfe(X);
+    return finish(ctx);
+  }
+
+  function finish(ctx) {
+    var order = { erro: 0, futura: 1, alerta: 2, info: 3 };
+    ctx.findings.sort(function (a, b) {
+      return (order[a.sev] - order[b.sev]) || (Number(a.nItem || 0) - Number(b.nItem || 0));
+    });
+    var counts = { erro: 0, futura: 0, alerta: 0, info: 0 };
+    ctx.findings.forEach(function (f) { counts[f.sev]++; });
+    var failed = {};
+    ctx.findings.forEach(function (f) { failed[f.rule] = true; });
+    var passed = Object.keys(ctx.ran).filter(function (r) { return !failed[r]; }).sort();
+    return {
+      file: ctx.fileName, info: ctx.info, findings: ctx.findings, counts: counts,
+      rulesRun: Object.keys(ctx.ran).sort(), rulesPassed: passed, danfe: ctx.danfe || null, totals: ctx.totalsCmp || []
+    };
+  }
+
+  /* ---------- modelo ---------- */
+  function buildModel(inf) {
+    var ide = ch(inf, 'ide'), emit = ch(inf, 'emit'), dest = ch(inf, 'dest'), total = ch(inf, 'total');
+    var X = { inf: inf, ide: ide, emit: emit, dest: dest, total: total };
+    var id = inf.getAttribute('Id') || '';
+    X.id = id;
+    X.key = id.replace(/^NFe/, '');
+    X.cUF = t(ide, 'cUF'); X.mod = t(ide, 'mod'); X.serie = t(ide, 'serie'); X.nNF = t(ide, 'nNF');
+    X.dhEmi = t(ide, 'dhEmi'); X.dhSaiEnt = t(ide, 'dhSaiEnt'); X.tpNF = t(ide, 'tpNF'); X.tpAmb = t(ide, 'tpAmb');
+    X.tpEmis = t(ide, 'tpEmis'); X.cNF = t(ide, 'cNF'); X.cDV = t(ide, 'cDV');
+    X.finNFe = t(ide, 'finNFe'); X.tpNFDebito = t(ide, 'tpNFDebito'); X.tpNFCredito = t(ide, 'tpNFCredito');
+    X.indPres = t(ide, 'indPres'); X.cMunFGIBS = t(ide, 'cMunFGIBS'); X.cIndOp = t(ide, 'cIndOp'); X.dPrevEntrega = t(ide, 'dPrevEntrega');
+    X.idDest = t(ide, 'idDest');
+    X.year = X.dhEmi ? Number(X.dhEmi.substr(0, 4)) : null;
+    X.nfref = chs(ide, 'NFref');
+    X.gCompraGov = ch(ide, 'gCompraGov');
+    X.tpOperGov = X.gCompraGov ? t(X.gCompraGov, 'tpOperGov') : null;
+    X.tpEnteGov = X.gCompraGov ? t(X.gCompraGov, 'tpEnteGov') : null;
+    X.pRedutor = X.gCompraGov ? n(X.gCompraGov, 'pRedutor') : null;
+    X.gPagAntecipado = ch(ide, 'gPagAntecipado');
+    X.emitDoc = t(emit, 'CNPJ') || t(emit, 'CPF');
+    X.emitIsCPF = !t(emit, 'CNPJ') && !!t(emit, 'CPF');
+    X.emitNome = t(emit, 'xNome');
+    X.emitUF = t(emit, 'enderEmit/UF'); X.emitMun = t(emit, 'enderEmit/cMun');
+    X.crt = t(emit, 'CRT');
+    X.isufEmit = t(emit, 'ISUFEmit') || t(emit, 'ISUFemit') || t(emit, 'ISUF');
+    X.destDoc = dest ? (t(dest, 'CNPJ') || t(dest, 'CPF') || t(dest, 'idEstrangeiro')) : null;
+    X.destNome = dest ? t(dest, 'xNome') : null;
+    X.destUF = dest ? t(dest, 'enderDest/UF') : null;
+    X.destMun = dest ? t(dest, 'enderDest/cMun') : null;
+    X.destISUF = dest ? t(dest, 'ISUF') : null;
+    X.entrega = ch(inf, 'entrega'); X.retirada = ch(inf, 'retirada');
+    X.modFrete = t(inf, 'transp/modFrete');
+    X.ICMSTot = p(total, 'ICMSTot');
+    X.vNF = n(X.ICMSTot, 'vNF');
+    X.IBSCBSTot = ch(total, 'IBSCBSTot');
+    X.ISTot = ch(total, 'ISTot');
+    X.vNFTot = n(total, 'vNFTot');
+    X.vProdLiqTotEl = d1(total, 'vProdLiqTot');
+    var nfeProc = inf.ownerDocument.documentElement;
+    X.prot = d1(nfeProc, 'protNFe');
+    X.protStat = X.prot ? t(d1(X.prot, 'cStat')) : null;
+    X.items = chs(inf, 'det').map(function (det) { return itemModel(det); });
+    return X;
+  }
+
+  function itemModel(det) {
+    var prod = ch(det, 'prod'), imp = ch(det, 'imposto');
+    var it = { det: det, prod: prod, imp: imp, nItem: det.getAttribute('nItem') };
+    it.cProd = t(prod, 'cProd'); it.xProd = t(prod, 'xProd'); it.NCM = t(prod, 'NCM'); it.CFOP = t(prod, 'CFOP');
+    it.uCom = t(prod, 'uCom'); it.qCom = n(prod, 'qCom'); it.vUnCom = n(prod, 'vUnCom'); it.vProd = n(prod, 'vProd');
+    it.vFrete = n(prod, 'vFrete'); it.vSeg = n(prod, 'vSeg'); it.vDesc = n(prod, 'vDesc'); it.vOutro = n(prod, 'vOutro');
+    it.indTot = t(prod, 'indTot');
+    it.vUnComLiq = n(prod, 'vUnComLiq'); it.vProdLiq = n(prod, 'vProdLiq');
+    it.hasvUnComLiq = !!ch(prod, 'vUnComLiq'); it.hasvProdLiq = !!ch(prod, 'vProdLiq');
+    it.tpCredPresIBSZFM = t(prod, 'tpCredPresIBSZFM');
+    it.indBemMovelUsado = t(prod, 'indBemMovelUsado');
+    it.comb = ch(prod, 'comb');
+    it.cProdANP = it.comb ? t(it.comb, 'cProdANP') : null;
+    it.tpOp = t(prod, 'veicProd/tpOp');
+    // ICMS
+    it.ICMS = ch(imp, 'ICMS');
+    var icmsKids = chs(it.ICMS);
+    it.ICMSPrev = ch(it.ICMS, 'ICMSPrevistoPagtoAntecip');
+    it.icmsG = icmsKids.filter(function (k) { return k.localName !== 'ICMSPrevistoPagtoAntecip'; })[0] || null;
+    var g = it.icmsG;
+    it.icmsGroupName = g ? g.localName : null;
+    it.orig = t(g, 'orig'); it.CSTICMS = t(g, 'CST') || t(g, 'CSOSN');
+    it.vICMS = n(g, 'vICMS'); it.vICMSST = n(g, 'vICMSST'); it.vFCP = n(g, 'vFCP'); it.vFCPST = n(g, 'vFCPST');
+    it.vICMSDeson = n(g, 'vICMSDeson'); it.indDeduzDeson = t(g, 'indDeduzDeson');
+    it.vICMSMono = n(g, 'vICMSMono'); it.vICMSMonoReten = n(g, 'vICMSMonoReten');
+    it.vBCICMS = n(g, 'vBC'); it.pICMS = n(g, 'pICMS');
+    it.ICMSUFDest = ch(imp, 'ICMSUFDest');
+    it.vICMSUFDest = n(it.ICMSUFDest, 'vICMSUFDest'); it.vFCPUFDest = n(it.ICMSUFDest, 'vFCPUFDest');
+    it.IPI = ch(imp, 'IPI'); it.vIPI = n(it.IPI, 'IPITrib/vIPI'); it.pIPI = n(it.IPI, 'IPITrib/pIPI');
+    it.vBCIPI = n(it.IPI, 'IPITrib/vBC');
+    it.II = ch(imp, 'II'); it.vII = n(it.II, 'vII');
+    it.ISSQN = ch(imp, 'ISSQN'); it.vISSQN = n(it.ISSQN, 'vISSQN');
+    it.PIS = ch(imp, 'PIS'); it.vPIS = it.PIS ? num(t(d1(it.PIS, 'vPIS'))) : null;
+    it.PISST = ch(imp, 'PISST'); it.vPISST = n(it.PISST, 'vPIS'); it.indSomaPISST = t(it.PISST, 'indSomaPISST');
+    it.COFINS = ch(imp, 'COFINS'); it.vCOFINS = it.COFINS ? num(t(d1(it.COFINS, 'vCOFINS'))) : null;
+    it.COFINSST = ch(imp, 'COFINSST'); it.vCOFINSST = n(it.COFINSST, 'vCOFINS'); it.indSomaCOFINSST = t(it.COFINSST, 'indSomaCOFINSST');
+    it.vIPIDevol = n(det, 'impostoDevol/IPI/vIPIDevol');
+    it.impostoDevol = ch(det, 'impostoDevol');
+    // IS
+    it.IS = ch(imp, 'IS');
+    it.vIS = n(it.IS, 'vIS'); it.vBCIS = n(it.IS, 'vBCIS'); it.pIS = n(it.IS, 'pIS');
+    // IBS/CBS
+    var ib = ch(imp, 'IBSCBS');
+    it.IBSCBS = ib;
+    it.CST = t(ib, 'CST'); it.cClassTrib = t(ib, 'cClassTrib');
+    it.gIBSCBS = ch(ib, 'gIBSCBS');
+    it.gIBSCBSMono = ch(ib, 'gIBSCBSMono');
+    it.gTransfCred = ch(ib, 'gTransfCred');
+    it.gAjusteCompet = ch(ib, 'gAjusteCompet');
+    it.gEstornoCred = ch(ib, 'gEstornoCred');
+    it.gCredPresOper = ch(ib, 'gCredPresOper');
+    it.gCredPresIBSZFM = ch(ib, 'gCredPresIBSZFM');
+    var G = it.gIBSCBS;
+    it.vBC = n(G, 'vBC');
+    it.gIBSUF = ch(G, 'gIBSUF'); it.gIBSMun = ch(G, 'gIBSMun'); it.gCBS = ch(G, 'gCBS');
+    it.vIBS = n(G, 'vIBS');
+    it.vIBSUF = n(it.gIBSUF, 'vIBSUF'); it.vIBSMun = n(it.gIBSMun, 'vIBSMun'); it.vCBS = n(it.gCBS, 'vCBS');
+    it.gTribRegular = ch(G, 'gTribRegular'); it.gTribCompraGov = ch(G, 'gTribCompraGov');
+    it.vTotIBSMonoItem = n(it.gIBSCBSMono, 'vTotIBSMonoItem'); it.vTotCBSMonoItem = n(it.gIBSCBSMono, 'vTotCBSMonoItem');
+    it.vItem = n(det, 'vItem');
+    it.DFeRef = ch(det, 'DFeReferenciado');
+    it.refKey = t(it.DFeRef, 'chaveAcesso'); it.refItem = t(it.DFeRef, 'nItem');
+    return it;
+  }
+
+  /* ---------- chave de acesso ---------- */
+  function checkKey(ctx, X) {
+    ctx.run('KEY-01');
+    if (!RX.KEY.test(X.key)) {
+      ctx.add('erro', 'KEY-01', '225', 'Atributo Id de infNFe inválido (esperado "NFe" + 44 posições).', { found: X.id, source: 'MOC', path: 'infNFe/@Id' });
+      return;
+    }
+    ctx.run('KEY-02');
+    if (!keyDvOk(X.key)) ctx.add('erro', 'KEY-02', '502', 'Dígito verificador da chave de acesso inválido.', { found: X.key[43], expected: String(mod11Dv(X.key.substr(0, 43))), source: 'MOC', path: 'infNFe/@Id' });
+    var k = parseKey(X.key);
+    ctx.run('KEY-03');
+    var mism = [];
+    if (X.cUF && k.cUF !== X.cUF) mism.push('cUF (' + k.cUF + ' x ' + X.cUF + ')');
+    if (X.dhEmi && k.aamm !== X.dhEmi.substr(2, 2) + X.dhEmi.substr(5, 2)) mism.push('AAMM (' + k.aamm + ' x ' + X.dhEmi.substr(2, 2) + X.dhEmi.substr(5, 2) + ')');
+    if (X.emitDoc) {
+      var docK = X.emitIsCPF ? k.doc.substr(3) : k.doc;
+      if (docK !== X.emitDoc) mism.push('CNPJ/CPF do emitente');
+    }
+    if (X.mod && k.mod !== X.mod) mism.push('modelo (' + k.mod + ' x ' + X.mod + ')');
+    if (X.serie && Number(k.serie) !== Number(X.serie)) mism.push('série');
+    if (X.nNF && Number(k.nNF) !== Number(X.nNF)) mism.push('nNF');
+    if (X.tpEmis && k.tpEmis !== X.tpEmis) mism.push('tpEmis');
+    if (X.cNF && Number(k.cNF) !== Number(X.cNF)) mism.push('cNF');
+    if (X.cDV && k.dv !== X.cDV) mism.push('cDV');
+    if (mism.length) ctx.add('erro', 'KEY-03', '502', 'Chave de acesso não confere com os campos da nota: ' + mism.join(', ') + '.', { source: 'MOC', path: 'infNFe/@Id' });
+    ctx.run('KEY-04');
+    if (X.emitDoc && !X.emitIsCPF && !cnpjOk(X.emitDoc)) ctx.add('erro', 'KEY-04', '207', 'CNPJ do emitente com dígito verificador inválido (cálculo compatível com CNPJ alfanumérico).', { found: X.emitDoc, source: 'MOC', path: 'emit/CNPJ' });
+    if (X.emitDoc && X.emitIsCPF && !cpfOk(X.emitDoc)) ctx.add('erro', 'KEY-04', '407', 'CPF do emitente inválido.', { found: X.emitDoc, source: 'MOC', path: 'emit/CPF' });
+    ctx.run('INFO-PROT');
+    if (X.prot && X.protStat && X.protStat !== '100' && X.protStat !== '150') ctx.add('info', 'INFO-PROT', X.protStat, 'O protocolo anexado ao XML não é de autorização de uso (cStat ' + X.protStat + ').', { source: 'MOC' });
+  }
+
+  /* ---------- tipos (schema) ---------- */
+  function checkSchemaTypes(ctx, inf) {
+    ctx.run('SCH-01');
+    var seen = {};
+    RTC_GROUPS.forEach(function (gname) {
+      desc(inf, gname).forEach(function (g) { scan(g); });
+    });
+    // campos RTC dentro de prod (NT 2026.008)
+    desc(inf, 'prod').forEach(function (pr) {
+      ['vUnComLiq', 'vProdLiq'].forEach(function (f) { var e = ch(pr, f); if (e) test(e); });
+    });
+    desc(inf, 'det').forEach(function (d) { var e = ch(d, 'vItem'); if (e) test(e); });
+    var tot = d1(inf, 'total');
+    ['vNFTot', 'vProdLiqTot'].forEach(function (f) { var e = d1(tot, f); if (e) test(e); });
+    function scan(el) {
+      chs(el).forEach(function (c) { if (c.firstElementChild || chs(c).length) scan(c); else test(c); });
+    }
+    function test(e) {
+      var key = pathOf(e);
+      if (seen[key]) return; seen[key] = 1;
+      var type = FIELD_TYPES[e.localName];
+      if (!type) return;
+      var v = t(e);
+      if (!RX[type].test(v)) {
+        var item = itemOf(e);
+        ctx.add('erro', 'SCH-01', '225', 'Valor fora do formato do leiaute para ' + e.localName + ' (tipo ' + type + ').', { found: v, expected: type === '13v2' ? 'até 13 inteiros, ponto decimal e 2 casas (ex.: 10.00)' : type === '3v2-4' ? 'até 3 inteiros e 2 a 4 casas (ex.: 0.9000)' : type, path: key, nItem: item, source: 'Leiaute NT 2025.002 / 2026.008' });
+      }
+    }
+  }
+  function itemOf(e) {
+    while (e && e.nodeType === 1) { if (e.localName === 'det') return e.getAttribute('nItem'); e = e.parentNode; }
+    return '';
+  }
+
+  /* ---------- Grupo B ---------- */
+  function checkGroupB(ctx, X) {
+    var m55 = X.mod === '55', m65 = X.mod === '65';
+    var fin = X.finNFe, deb = X.tpNFDebito, cred = X.tpNFCredito;
+    var nRefTotal = X.nfref.length;
+    var refNFes = X.nfref.map(function (r) { return t(r, 'refNFe'); }).filter(Boolean);
+    var src = 'NT 2025.002 v1.53';
+
+    ctx.run('B25-FIN');
+    if (fin && !FIN[fin]) ctx.add('erro', 'B25-FIN', '225', 'finNFe com valor fora do domínio (1 a 6).', { found: fin, path: 'ide/finNFe' });
+    if (deb !== null && !TP_DEB[deb]) { ctx.run('B25.1-DOM'); ctx.add('erro', 'B25.1-DOM', '225', 'tpNFDebito fora do domínio (01 a 08).', { found: deb, path: 'ide/tpNFDebito' }); }
+    if (cred !== null && !TP_CRED[cred]) { ctx.run('B25.2-DOM'); ctx.add('erro', 'B25.2-DOM', '225', 'tpNFCredito fora do domínio (01 a 06).', { found: cred, path: 'ide/tpNFCredito' }); }
+
+    // B10a
+    if (X.dPrevEntrega) {
+      ctx.run('B10a-10');
+      if (m65) ctx.add('erro', 'B10a-10', '1153', 'NFC-e com data de previsão de entrega.', { path: 'ide/dPrevEntrega' });
+      if (m55) {
+        var base = (X.dhSaiEnt || X.dhEmi || '').substr(0, 10);
+        if (base) {
+          ctx.run('B10a-20'); ctx.run('B10a-30');
+          var dPrev = new Date(X.dPrevEntrega + 'T00:00:00Z'), dBase = new Date(base + 'T00:00:00Z');
+          var lim = new Date(dBase); lim.setUTCMonth(lim.getUTCMonth() + 3);
+          if (dPrev > lim) ctx.add('erro', 'B10a-20', '1154', 'Data de previsão de entrega superior a 3 meses da data de saída/emissão.', { found: X.dPrevEntrega, expected: '<= ' + lim.toISOString().substr(0, 10), path: 'ide/dPrevEntrega' });
+          if (dPrev < dBase) ctx.add('erro', 'B10a-30', '1155', 'Data de previsão de entrega anterior à data de saída/emissão.', { found: X.dPrevEntrega, expected: '>= ' + base, path: 'ide/dPrevEntrega' });
+        }
+        ctx.run('B10a-40');
+        if (fin !== '1' && fin !== '4') ctx.add('erro', 'B10a-40', '1156', 'Data de previsão de entrega não permitida para a finalidade de emissão informada.', { found: 'finNFe=' + fin, path: 'ide/dPrevEntrega' });
+        ctx.run('B10a-50');
+        if (['1', '4', '9'].indexOf(X.modFrete) >= 0) ctx.add('erro', 'B10a-50', '1157', 'Data de previsão de entrega não permitida para a modalidade de frete informada.', { found: 'modFrete=' + X.modFrete, path: 'ide/dPrevEntrega' });
+      }
+    }
+
+    if (m55) {
+      ctx.run('B25-30');
+      if ((fin === '2' || ['01', '03', '04'].indexOf(cred) >= 0 && fin === '5') && nRefTotal === 0)
+        ctx.add('erro', 'B25-30', '254', 'NF-e não possui NF referenciada (obrigatória para complementar e crédito 01/03/04).', { path: 'ide/NFref' });
+      ctx.run('B25-40');
+      if ((fin === '2' || fin === '4' || (fin === '5' && ['01', '03', '04'].indexOf(cred) >= 0)) && nRefTotal > 1)
+        ctx.add('erro', 'B25-40', '255', 'NF-e possui mais de uma NF referenciada.', { found: nRefTotal + ' ocorrências', expected: '1', path: 'ide/NFref', note: 'Produção a partir de 16/11/2026.' });
+      if (fin === '2' || (fin === '5' && (cred === '03' || cred === '04'))) {
+        ctx.run('B25-50'); ctx.run('B25-60');
+        refNFes.forEach(function (rk) {
+          if (rk.length !== 44) return;
+          var kk = parseKey(rk);
+          var emitK = X.emitIsCPF ? kk.doc.substr(3) : kk.doc;
+          if (X.emitDoc && emitK !== X.emitDoc) ctx.add('erro', 'B25-50', '269', 'CNPJ/CPF do emitente da NF referenciada difere do emitente desta NF-e.', { found: rk, path: 'ide/NFref/refNFe' });
+          if (X.cUF && kk.cUF !== X.cUF) ctx.add('erro', 'B25-60', '678', 'NF referenciada com UF diferente desta NF-e.', { found: 'UF ' + kk.cUF, expected: 'UF ' + X.cUF, path: 'ide/NFref/refNFe' });
+        });
+      }
+      ctx.run('B25-65');
+      if (fin === '5' && cred === '02' && nRefTotal > 0) ctx.add('erro', 'B25-65', '1027', 'NF referenciada informada indevidamente (crédito tipo 02 - crédito presumido ZFM).', { path: 'ide/NFref' });
+      ctx.run('B25-100');
+      if (fin === '5') {
+        X.nfref.forEach(function (r) {
+          var rk = t(r, 'refNFe');
+          var ok = rk && rk.length === 44 && (rk.substr(20, 2) === '55' || (cred === '03' && rk.substr(20, 2) === '65'));
+          if (!ok) ctx.add('erro', 'B25-100', '1003', 'NF-e de crédito faz referência a documento fiscal diferente de NF-e modelo 55.', { found: rk ? 'modelo ' + rk.substr(20, 2) : chs(r)[0] ? chs(r)[0].localName : '', path: 'ide/NFref' });
+        });
+      }
+      ctx.run('B25-110');
+      if (fin === '5' && X.tpNF !== '0') ctx.add('erro', 'B25-110', '1161', 'Tipo de Operação incompatível com NF-e de Crédito (deve ser tpNF=0 Entrada).', { found: 'tpNF=' + X.tpNF, path: 'ide/tpNF' });
+      ctx.run('B25-120');
+      if (fin === '6' && X.tpNF !== '1') ctx.add('erro', 'B25-120', '1162', 'Tipo de Operação incompatível com NF-e de Débito (deve ser tpNF=1 Saída).', { found: 'tpNF=' + X.tpNF, path: 'ide/tpNF' });
+      ctx.run('B25.1-10');
+      if (deb !== null && fin !== '6') ctx.add('erro', 'B25.1-10', '1139', 'Tipo de nota de débito informado indevidamente (finNFe diferente de 6).', { found: 'finNFe=' + fin, path: 'ide/tpNFDebito' });
+      ctx.run('B25.1-20');
+      if (fin === '6' && deb === null) ctx.add('erro', 'B25.1-20', '1009', 'Não informado tipo de nota de débito (tpNFDebito).', { path: 'ide/tpNFDebito' });
+      ctx.run('B25.2-10');
+      if (cred !== null && fin !== '5') ctx.add('erro', 'B25.2-10', '1163', 'Tipo de nota de crédito informado indevidamente (finNFe diferente de 5).', { found: 'finNFe=' + fin, path: 'ide/tpNFCredito' });
+      ctx.run('B25.2-20');
+      if (fin === '5' && cred === null) ctx.add('erro', 'B25.2-20', '1164', 'Não informado tipo de nota de crédito (tpNFCredito).', { path: 'ide/tpNFCredito' });
+      ctx.run('B25.2-30');
+      if (cred === '02' && X.year && X.year < 2029) ctx.add('erro', 'B25.2-30', '1145', 'Tipo de nota de crédito 02 só pode ser usado a partir de janeiro/2029.', { found: X.dhEmi, path: 'ide/tpNFCredito' });
+      ctx.run('B25.2-40');
+      if (cred === '03' && X.tpNF !== '0') ctx.add('erro', 'B25.2-40', '1152', 'Tipo de Operação incompatível com NF-e de Crédito do tipo Retorno (tpNF deve ser 0).', { found: 'tpNF=' + X.tpNF, path: 'ide/tpNF' });
+      if (X.cIndOp) {
+        ctx.run('B25d-30');
+        if ((X.cIndOp === '010104' || X.cIndOp === '010105') && !X.retirada) ctx.add('erro', 'B25d-30', '1110', 'Local de Retirada não informado (obrigatório para cIndOp 010104/010105).', { path: 'retirada' });
+      }
+      if (X.cMunFGIBS) {
+        ctx.run('B12a-55');
+        var destEnd = X.dest && ch(X.dest, 'enderDest');
+        if (X.indPres !== '5' || destEnd || X.entrega) ctx.add('alerta', 'B12a-55', '', 'cMunFGIBS só deve ser preenchido quando indPres=5 e não houver endereço do destinatário nem local de entrega.', { found: 'indPres=' + X.indPres + (destEnd ? ', enderDest informado' : '') + (X.entrega ? ', entrega informado' : ''), path: 'ide/cMunFGIBS', note: 'Observação do leiaute (B12a); não há RV correspondente para o modelo 55.' });
+      }
+    }
+    if (m65) {
+      ctx.run('B25b-20');
+      if (['1', '4', '5'].indexOf(X.indPres) < 0) ctx.add('erro', 'B25b-20', '717', 'NFC-e em operação não presencial.', { found: 'indPres=' + X.indPres, path: 'ide/indPres' });
+      ctx.run('B25b-60');
+      if (X.cMunFGIBS && X.indPres !== '5') ctx.add('erro', 'B25b-60', '1000', 'Município do fato gerador do IBS informado indevidamente (indPres diferente de 5).', { path: 'ide/cMunFGIBS' });
+      ctx.run('B25b-70');
+      if (!X.cMunFGIBS && X.indPres === '5') ctx.add('erro', 'B25b-70', '1005', 'Operação presencial fora do estabelecimento sem município do fato gerador do IBS.', { path: 'ide/cMunFGIBS' });
+      ctx.run('B25d-10');
+      if (X.cIndOp) ctx.add('erro', 'B25d-10', '1099', 'Código indicador do local da operação (cIndOp) não permitido na NFC-e.', { path: 'ide/cIndOp' });
+    }
+
+    // B25-80 / B25-90 por item
+    var credDebOnly = (m55 && (fin === '5' || fin === '6')) || X.tpOperGov === '2';
+    var exc1 = ['03', '04', '06'].indexOf(cred) >= 0 && fin === '5' || (fin === '6' && deb === '07');
+    X.items.forEach(function (it) {
+      if (credDebOnly && !exc1) {
+        ctx.run('B25-80');
+        var bad = [];
+        var is06 = fin === '6' && deb === '06';
+        if (it.icmsG) bad.push('ICMS');
+        else if (it.ICMS && !it.ICMSPrev) bad.push('ICMS');
+        if (it.ISSQN) bad.push('ISSQN');
+        if (it.IPI && !is06) bad.push('IPI');
+        if (it.II) bad.push('II');
+        var y26 = X.year === 2026;
+        if (it.PIS && !(is06 && y26)) bad.push('PIS');
+        if (it.PISST && !(is06 && y26)) bad.push('PISST');
+        if (it.COFINS && !(is06 && y26)) bad.push('COFINS');
+        if (it.COFINSST && !(is06 && y26)) bad.push('COFINSST');
+        if (it.ICMSUFDest) bad.push('ICMSUFDest');
+        if (it.impostoDevol) bad.push('impostoDevol');
+        if (bad.length) ctx.add('erro', 'B25-80', '1001', 'NF-e com finalidade de débito/crédito (ou tpOperGov=2) somente para IBS/CBS: grupos não permitidos informados.', { found: bad.join(', '), nItem: it.nItem, path: pathOf(it.imp || it.det), source: 'NT 2026.008 v1.01 (B25-80)' });
+      }
+      if (fin !== '5' && fin !== '6' && X.tpOperGov !== '2') {
+        ctx.run('B25-90');
+        if (!it.ICMS && !it.ISSQN) ctx.add('erro', 'B25-90', '1002', 'NF-e sem informação de ICMS / ISSQN.', { nItem: it.nItem, path: pathOf(it.imp || it.det) });
+      }
+      if (m55 && fin !== '5' && fin !== '6' && X.tpOperGov !== '2') {
+        ctx.run('Q01-20'); ctx.run('S01-20');
+        if (!it.PIS) ctx.add('erro', 'Q01-20', '745', 'NF-e sem grupo do PIS.', { nItem: it.nItem, path: pathOf(it.imp || it.det) });
+        if (!it.COFINS) ctx.add('erro', 'S01-20', '748', 'NF-e sem grupo da COFINS.', { nItem: it.nItem, path: pathOf(it.imp || it.det) });
+      }
+    });
+  }
+
+  /* ---------- Grupo BB (compras governamentais) ---------- */
+  function checkGroupBB(ctx, X) {
+    if (!X.gCompraGov) return;
+    ctx.run('BB01-10');
+    if (X.mod === '65') { ctx.add('erro', 'BB01-10', '1006', 'NFC-e com grupo de compra governamental.', { path: 'ide/gCompraGov' }); return; }
+    var refs = chs(X.gCompraGov, 'refDFeAnt').map(function (e) { return t(e); });
+    var op = X.tpOperGov;
+    ctx.run('BB05-10'); ctx.run('BB05-20'); ctx.run('BB05-30'); ctx.run('BB05-40'); ctx.run('BB05-50');
+    if (op === '1' && refs.length) ctx.add('erro', 'BB05-10', '1195', 'refDFeAnt informado indevidamente em fornecimento com pagamento posterior (tpOperGov=1).', { path: 'ide/gCompraGov/refDFeAnt' });
+    if (op === '2' && !refs.length) ctx.add('erro', 'BB05-20', '1196', 'Não referenciado DFe anterior (refDFeAnt) em recebimento do pagamento com fornecimento já realizado (tpOperGov=2).', { path: 'ide/gCompraGov' });
+    if (op === '2' && refs.length > 1) ctx.add('erro', 'BB05-30', '1197', 'Referenciado mais de um DFe anterior com tpOperGov=2.', { found: refs.length, path: 'ide/gCompraGov/refDFeAnt' });
+    if (op === '3' && !refs.length) ctx.add('erro', 'BB05-40', '1198', 'Não referenciado DFe anterior em fornecimento com pagamento já realizado (tpOperGov=3).', { path: 'ide/gCompraGov' });
+    if (op === '4' && refs.length) ctx.add('erro', 'BB05-50', '1199', 'refDFeAnt informado indevidamente em recebimento do pagamento com fornecimento posterior (tpOperGov=4).', { path: 'ide/gCompraGov/refDFeAnt' });
+    var seen = {};
+    var curYY = ctx.today.getFullYear() % 100;
+    refs.forEach(function (k, i) {
+      var o = { path: 'ide/gCompraGov/refDFeAnt', found: k, note: 'nOcor ' + (i + 1) };
+      ctx.run('BB05-60');
+      if (!k || k.length !== 44) { ctx.add('erro', 'BB05-60', '1203', 'DFe referenciado em operação com ente governamental com tamanho inválido.', o); return; }
+      var kk = parseKey(k);
+      ctx.run('BB05-70'); if (!keyDvOk(k)) ctx.add('erro', 'BB05-70', '1204', 'DFe referenciado com dígito verificador inválido.', o);
+      ctx.run('BB05-80'); if (UF_CODES.indexOf(kk.cUF) < 0) ctx.add('erro', 'BB05-80', '1205', 'DFe referenciado com UF inválida.', o);
+      ctx.run('BB05-90'); if (Number(kk.aa) < 6 || Number(kk.aa) > curYY) ctx.add('erro', 'BB05-90', '1206', 'DFe referenciado com ano inválido.', o);
+      ctx.run('BB05-100'); if (Number(kk.mm) < 1 || Number(kk.mm) > 12) ctx.add('erro', 'BB05-100', '1207', 'DFe referenciado com mês inválido.', o);
+      ctx.run('BB05-110');
+      var serie = Number(kk.serie), docOk;
+      if (serie >= 910 && serie <= 969) docOk = cpfOk(kk.doc.substr(3));
+      else docOk = cnpjOk(kk.doc);
+      if (!docOk) ctx.add('erro', 'BB05-110', '1208', 'DFe referenciado com CNPJ/CPF inválido.', o);
+      ctx.run('BB05-120'); if (kk.mod !== '55') ctx.add('erro', 'BB05-120', '1209', 'DFe referenciado com modelo diferente de 55.', o);
+      ctx.run('BB05-130'); if (/^0+$/.test(kk.nNF)) ctx.add('erro', 'BB05-130', '1210', 'DFe referenciado com número zerado.', o);
+      ctx.run('BB05-140'); if (seen[k]) ctx.add('erro', 'BB05-140', '1211', 'DFe referenciado em duplicidade.', o); seen[k] = 1;
+      ctx.run('BB05-150'); if (k === X.key) ctx.add('erro', 'BB05-150', '1212', 'DFe referenciado com a mesma chave de acesso da nota atual.', o);
+      ctx.run('BB05-160'); if (Number(kk.aamm) > 1104 && ['1', '2', '3', '4', '5', '6', '7', '9'].indexOf(kk.tpEmis) < 0) ctx.add('erro', 'BB05-160', '1213', 'DFe referenciado com tipo de emissão inválido.', o);
+      ctx.run('BB05-180');
+      if (X.emitDoc) {
+        var baseRef = serie >= 910 && serie <= 969 ? kk.doc.substr(3) : kk.doc.substr(0, 8);
+        var baseEmit = X.emitIsCPF ? X.emitDoc : X.emitDoc.substr(0, 8);
+        if (baseRef !== baseEmit) ctx.add('erro', 'BB05-180', '1215', 'DFe referenciado deve possuir o mesmo CNPJ base ou CPF do emitente.', o);
+      }
+    });
+    ctx.add('info', 'BB05-170', '', 'Regras BB05-170/190/200 dependem do banco de dados da SEFAZ (existência e tpOperGov do DFe referenciado) e não são verificáveis offline.', { path: 'ide/gCompraGov' });
+    // BB02-10
+    if (X.year >= 2027 && X.tpEnteGov && ['5', '6'].indexOf(X.tpEnteGov) < 0) {
+      ctx.run('BB02-10');
+      X.items.forEach(function (it) {
+        if (!it.gIBSCBS) return;
+        var pUF = n(it.gIBSUF, 'pIBSUF'), pMun = n(it.gIBSMun, 'pIBSMun'), pC = n(it.gCBS, 'pCBS');
+        var bad = false, e = X.tpEnteGov;
+        if (X.year <= 2032) {
+          if (e === '1') bad = z(pUF) > 0 || z(pMun) > 0;
+          if (e === '2' || e === '3') bad = z(pMun) > 0;
+          if (e === '4') bad = z(pUF) > 0;
+        } else {
+          if (e === '1') bad = z(pUF) > 0 || z(pMun) > 0;
+          if (e === '2' || e === '3') bad = z(pC) > 0 || z(pMun) > 0;
+          if (e === '4') bad = z(pUF) > 0 || z(pC) > 0;
+        }
+        if (bad) ctx.add('erro', 'BB02-10', '1008', 'Nota de compra governamental com alíquota dos outros entes informada incorretamente.', { found: 'pIBSUF=' + pUF + ' pIBSMun=' + pMun + ' pCBS=' + pC + ' (tpEnteGov=' + e + ')', nItem: it.nItem, path: pathOf(it.gIBSCBS) });
+      });
+    }
+  }
+
+  /* ---------- Grupos C / E ---------- */
+  function checkGroupCE(ctx, X) {
+    if (X.isufEmit) {
+      ctx.run('C22-10');
+      if (!areaOf(X.emitMun)) ctx.add('erro', 'C22-10', '1185', 'Município do emitente não pertence à área incentivada (ZFM/ALC) - CBS.', { found: X.emitMun, path: 'emit/enderEmit/cMun' });
+      ctx.add('info', 'C22-20', '', 'O dígito verificador da inscrição SUFRAMA (C22-20) não é conferido por este validador.', { path: 'emit/ISUFEmit' });
+    }
+    if (X.mod === '55' && X.destISUF) {
+      ctx.run('E18-30');
+      var ok = ['AC', 'AM', 'RO', 'RR'].indexOf(X.destUF) >= 0 || (X.destUF === 'AP' && ['1600303', '1600600'].indexOf(X.destMun) >= 0);
+      if (!ok) ctx.add('erro', 'E18-30', '251', 'UF/Município do destinatário não pertence à SUFRAMA.', { found: X.destUF + ' / ' + X.destMun, path: 'dest/ISUF' });
+    }
+  }
+
+  /* ---------- item ---------- */
+  function checkItem(ctx, X, it) {
+    var o = function (extra) { var b = { nItem: it.nItem, path: pathOf(it.det) }; for (var k in extra) b[k] = extra[k]; return b; };
+    var m55 = X.mod === '55', m65 = X.mod === '65';
+    var fin = X.finNFe, deb = X.tpNFDebito, cred = X.tpNFCredito, Y = X.year;
+    var excRetorno = fin === '4' || (fin === '5' && ['03', '04', '06'].indexOf(cred) >= 0);
+
+    // I05k
+    if (it.tpCredPresIBSZFM !== null) {
+      ctx.run('I05k-10'); ctx.run('I05k-20');
+      if (m65) ctx.add('erro', 'I05k-10', '1165', 'Não é permitido informar tpCredPresIBSZFM na NFC-e.', o({ path: pathOf(it.prod) + '/tpCredPresIBSZFM' }));
+      var ufOk = ['AC', 'AM', 'RO', 'RR'].indexOf(X.emitUF) >= 0 || (X.emitUF === 'AP' && ['1600303', '1600600'].indexOf(X.emitMun) >= 0);
+      if (m55 && !ufOk) ctx.add('erro', 'I05k-20', '1166', 'Classificação para subapuração do IBS na ZFM informada indevidamente (UF do emitente fora da área).', o({ found: X.emitUF, path: pathOf(it.prod) + '/tpCredPresIBSZFM' }));
+    }
+    // I08-141 (MEI)
+    if (m55 && X.crt === '4' && X.idDest !== '3' && (fin === '4' || (fin === '5' && (cred === '03' || cred === '06')))) {
+      ctx.run('I08-141');
+      if (['1202', '1553', '2202', '2553', '5202', '6202'].indexOf(it.CFOP) < 0) ctx.add('erro', 'I08-141', '1179', 'CFOP inválido para devolução/retorno emitida por MEI.', o({ found: it.CFOP, expected: '1202, 1553, 2202, 2553, 5202 ou 6202', path: pathOf(it.prod) + '/CFOP' }));
+    }
+    // NT 2026.008 - Valor líquido
+    var s8 = 'NT 2026.008 v1.01';
+    if (it.hasvUnComLiq !== it.hasvProdLiq) {
+      ctx.run('I11a-SEQ');
+      ctx.add('erro', 'I11a-SEQ', '225', 'Sequência I11a incompleta: vUnComLiq e vProdLiq devem ser informados juntos.', o({ found: it.hasvUnComLiq ? 'só vUnComLiq' : 'só vProdLiq', source: s8, path: pathOf(it.prod) }));
+    }
+    ctx.run('I11c-10');
+    if (!it.hasvProdLiq) ctx.add('futura', 'I11c-10', '1278', 'Valor Líquido do Produto (vProdLiq) não informado.', o({ source: s8, note: 'Implementação futura. A sequência I11a será obrigatória.', path: pathOf(it.prod) }));
+    if (it.hasvProdLiq && it.hasvUnComLiq && fin === '1') {
+      ctx.run('I11c-20');
+      var calc = r2(z(it.vUnComLiq) * z(it.qCom));
+      if (diff(it.vProdLiq, calc, 0.01)) ctx.add('erro', 'I11c-20', '1279', 'Valor Líquido do Produto difere do calculado (vUnComLiq x qCom).', o({ found: fmt(it.vProdLiq), expected: fmt(calc) + ' (± 0,01)', source: s8, path: pathOf(it.prod) + '/vProdLiq' }));
+    }
+    // NB01 - ICMS previsto
+    if (it.ICMSPrev) {
+      ctx.run('NB01-10'); ctx.run('NB01-20');
+      if (m65) ctx.add('erro', 'NB01-10', '1280', 'Grupo do ICMS Previsto no Pagamento Antecipado informado indevidamente (NFC-e).', o({ source: s8, path: pathOf(it.ICMSPrev) }));
+      if (m55 && deb !== '06' && X.tpOperGov !== '4') ctx.add('erro', 'NB01-20', '1280', 'Grupo ICMSPrevistoPagtoAntecip informado indevidamente (exige tpNFDebito=06 ou tpOperGov=4).', o({ found: 'tpNFDebito=' + (deb || '-') + ', tpOperGov=' + (X.tpOperGov || '-'), source: s8, path: pathOf(it.ICMSPrev) }));
+    }
+    if (m55 && (deb === '06' || X.tpOperGov === '4') && !it.ICMSPrev) {
+      ctx.run('NB01-30');
+      var startNB = X.tpAmb === '2' ? '2027-02-01' : '2027-03-01';
+      var sev = (X.dhEmi && X.dhEmi.substr(0, 10) >= startNB) ? 'erro' : 'futura';
+      ctx.add(sev, 'NB01-30', '1281', 'Grupo do ICMS Previsto no Pagamento Antecipado não informado.', o({ source: s8, note: 'Vigência: homologação 01/02/2027, produção 01/03/2027.', path: pathOf(it.imp || it.det) + '/ICMS' }));
+    }
+    // LA01-30
+    if (it.cClassTrib && (it.cClassTrib === '410013' || /^620/.test(it.cClassTrib))) {
+      ctx.run('LA01-30');
+      if (!it.comb) ctx.add('erro', 'LA01-30', '1106', 'Não informado grupo de combustível para cClassTrib de combustível.', o({ found: it.cClassTrib, path: pathOf(it.prod) + '/comb' }));
+    }
+    // N11-10
+    if (it.icmsG && X.crt !== '4' && fin !== '5' && fin !== '6') {
+      ctx.run('N11-10');
+      if (it.orig === null || it.orig === '') ctx.add('erro', 'N11-10', '966', 'Obrigatório o preenchimento da origem da mercadoria (orig).', o({ path: pathOf(it.icmsG) }));
+    }
+    // NA01-20 (simplificada)
+    if (m55 && X.idDest === '2' && t(X.ide, 'indFinal') === '1' && t(X.dest, 'indIEDest') === '9' && !it.ISSQN && !it.ICMSUFDest
+      && X.tpNF === '1' && ['1', '4'].indexOf(fin) >= 0 && X.tpOperGov !== '2' && ['1', '4'].indexOf(X.crt) < 0
+      && !(X.entrega && t(X.entrega, 'UF') === X.emitUF) && ['40', '41', '103', '300', '400'].indexOf(it.CSTICMS) < 0
+      && !d1(it.icmsG, 'ICMSPart') && it.icmsGroupName !== 'ICMSPart' && ['6552', '6922', '6929'].indexOf(it.CFOP) < 0) {
+      ctx.run('NA01-20');
+      ctx.add('alerta', 'NA01-20', '694', 'Possível ausência do grupo ICMSUFDest (interestadual, consumidor final não contribuinte).', o({ note: 'Verificação simplificada: as exceções por tabela CFOP (retorno/remessa) e combustíveis não são avaliadas.', path: pathOf(it.imp || it.det) }));
+    }
+
+    // IS
+    if (it.IS) checkIS(ctx, X, it, o);
+    // IBSCBS
+    if (!it.IBSCBS) {
+      if (X.crt === '3' && X.dhEmi && X.dhEmi.substr(0, 10) >= '2026-07-01') {
+        var refOld = false;
+        if (fin === '4' || fin === '2') {
+          var keys = X.nfref.map(function (r) { return t(r, 'refNFe'); }).filter(Boolean);
+          if (it.refKey) keys.push(it.refKey);
+          refOld = keys.length > 0 && keys.every(function (k) { return Number(k.substr(2, 2)) < 27; });
+        }
+        if (!refOld && !it.cProdANP) {
+          ctx.run('UB12-10');
+          ctx.add(X.tpAmb === '2' ? 'erro' : 'futura', 'UB12-10', '1115', 'Grupo IBSCBS não informado.', o({ note: X.tpAmb === '2' ? 'Em homologação, aplicada para dhEmi >= 01/07/2026 e CRT=3.' : 'Produção: implementação futura. A legislação já exige o preenchimento em 2026.', path: pathOf(it.imp || it.det) + '/IBSCBS' }));
+        }
+      }
+      return;
+    }
+    checkIBSCBS(ctx, X, it, o, excRetorno);
+  }
+
+  function checkIS(ctx, X, it, o) {
+    ctx.run('UB11-10');
+    var calc = r2(z(it.vBCIS) * z(it.pIS) / 100);
+    var adRem = n(it.IS, 'adRemIS'), qTrib = n(it.IS, 'qTrib');
+    var calc2 = adRem !== null && qTrib !== null ? r2(calc + z(qTrib) * z(adRem)) : null;
+    if (diff(it.vIS, calc, 0.01) && (calc2 === null || diff(it.vIS, calc2, 0.01)))
+      ctx.add('futura', 'UB11-10', '1019', 'Valor do Imposto Seletivo difere do calculado.', o({ found: fmt(it.vIS), expected: fmt(calc) + (calc2 !== null ? ' ou ' + fmt(calc2) + ' (com ad rem)' : ''), note: 'Implementação futura.', path: pathOf(it.IS) + '/vIS' }));
+    ctx.run('UB05-10');
+    var bc = baseRTC(it);
+    if (diff(it.vBCIS, bc, 0.01)) ctx.add('futura', 'UB05-10', '1103', 'vBCIS difere do somatório dos valores que a compõem.', o({ found: fmt(it.vBCIS), expected: fmt(bc), note: 'Implementação futura.', path: pathOf(it.IS) + '/vBCIS' }));
+  }
+
+  // composição de base UB05-10 / UB16-10 (sem vIS)
+  function baseRTC(it) {
+    var v = z(it.vProd) + z(it.vFrete) + z(it.vSeg) + z(it.vOutro) + z(it.vII) - z(it.vDesc)
+      - z(it.vPIS) - z(it.vCOFINS) - z(it.vICMS) - z(it.vICMSUFDest) - z(it.vFCP) - z(it.vFCPUFDest) - z(it.vICMSMono) - z(it.vISSQN);
+    if (it.indSomaPISST !== '1') v -= z(it.vPISST);
+    if (it.indSomaCOFINSST !== '1') v -= z(it.vCOFINSST);
+    return r2(v);
+  }
+
+  function checkIBSCBS(ctx, X, it, o, excRetorno) {
+    var fin = X.finNFe, deb = X.tpNFDebito, cred = X.tpNFCredito, Y = X.year, m55 = X.mod === '55', m65 = X.mod === '65';
+    var G = it.gIBSCBS;
+    // CST / cClassTrib estrutura
+    ctx.run('UB13-10');
+    if (!it.CST) ctx.add('erro', 'UB13-10', '225', 'CST do IBS/CBS não informado.', o({ path: pathOf(it.IBSCBS) + '/CST' }));
+    ctx.run('UB14-20');
+    if (it.CST && it.cClassTrib && RX.CCT.test(it.cClassTrib) && it.cClassTrib.substr(0, 3) !== it.CST)
+      ctx.add('erro', 'UB14-20', '1024', 'Classificação Tributária (cClassTrib) incompatível com o CST informado.', o({ found: 'CST ' + it.CST + ' / cClassTrib ' + it.cClassTrib, expected: 'cClassTrib iniciando por ' + it.CST, note: 'Verificação estrutural (3 primeiros dígitos do cClassTrib = CST). A compatibilidade completa depende da tabela oficial.', path: pathOf(it.IBSCBS) + '/cClassTrib' }));
+    // UB14-60/70/80
+    if (m55) {
+      var map = CCLASS_DEB_CRED[it.cClassTrib];
+      if (map) {
+        ctx.run('UB14-60');
+        var ok = (fin === '6' && map.deb.indexOf(deb) >= 0) || (fin === '5' && map.cred.indexOf(cred) >= 0);
+        if (!ok) ctx.add('erro', 'UB14-60', '1202', 'cClassTrib incompatível com a finalidade da nota ou com o tipo de Nota de Débito/Crédito.', o({ found: 'cClassTrib ' + it.cClassTrib + ', finNFe=' + fin + ', tpNFDebito=' + (deb || '-') + ', tpNFCredito=' + (cred || '-'), expected: (map.deb.length ? 'tpNFDebito ' + map.deb.join('/') : '') + (map.deb.length && map.cred.length ? ' ou ' : '') + (map.cred.length ? 'tpNFCredito ' + map.cred.join('/') : ''), path: pathOf(it.IBSCBS) + '/cClassTrib' }));
+      }
+      if (deb && DEB_TO_CCLASS[deb]) {
+        ctx.run('UB14-70');
+        if (it.cClassTrib !== DEB_TO_CCLASS[deb]) ctx.add('erro', 'UB14-70', '1200', 'cClassTrib incompatível com o tipo de Nota de Débito.', o({ found: it.cClassTrib, expected: DEB_TO_CCLASS[deb] + ' (tpNFDebito ' + deb + ')', path: pathOf(it.IBSCBS) + '/cClassTrib' }));
+      }
+      if (cred && CRED_TO_CCLASS[cred]) {
+        ctx.run('UB14-80');
+        if (it.cClassTrib !== CRED_TO_CCLASS[cred]) ctx.add('erro', 'UB14-80', '1201', 'cClassTrib incompatível com o tipo de Nota de Crédito.', o({ found: it.cClassTrib, expected: CRED_TO_CCLASS[cred] + ' (tpNFCredito ' + cred + ')', path: pathOf(it.IBSCBS) + '/cClassTrib' }));
+      }
+    }
+
+    // gIBSCBS
+    if (G) {
+      // obrigatoriedade de filhos 1-1
+      ctx.run('UB15-REQ');
+      var req = [['vBC', G], ['gIBSUF', G], ['gIBSMun', G], ['vIBS', G], ['gCBS', G], ['pIBSUF', it.gIBSUF], ['vIBSUF', it.gIBSUF], ['pIBSMun', it.gIBSMun], ['vIBSMun', it.gIBSMun], ['pCBS', it.gCBS], ['vCBS', it.gCBS]];
+      var miss = req.filter(function (r) { return r[1] && !ch(r[1], r[0]); }).map(function (r) { return r[0]; });
+      if (!it.gIBSUF) miss.push('gIBSUF'); if (!it.gIBSMun) miss.push('gIBSMun'); if (!it.gCBS) miss.push('gCBS');
+      miss = miss.filter(function (v, i, a) { return a.indexOf(v) === i; });
+      if (miss.length) ctx.add('erro', 'UB15-REQ', '225', 'Campos obrigatórios ausentes no grupo gIBSCBS.', o({ found: miss.join(', '), path: pathOf(G) }));
+
+      var vBC = it.vBC;
+      var pUF = n(it.gIBSUF, 'pIBSUF'), pMun = n(it.gIBSMun, 'pIBSMun'), pC = n(it.gCBS, 'pCBS');
+      var trReg = !!it.gTribRegular;
+
+      // UB16-10 (futura)
+      ctx.run('UB16-10');
+      if (vBC !== null) var bcCalc = r2(baseRTC(it) + z(it.vIS));
+      if (vBC !== null && diff(vBC, bcCalc, 0.01)) ctx.add('futura', 'UB16-10', '1104', 'Base de cálculo do IBS/CBS (vBC) difere do somatório que a compõe.', o({ found: fmt(vBC), expected: fmt(bcCalc), note: 'Implementação futura, aguardando orientação normativa. Fórmula: vProd+vServ+vFrete+vSeg+vOutro+vII-vDesc-vPIS-vCOFINS-vICMS-vICMSUFDest-vFCP-vFCPUFDest-vICMSMono-vISSQN+vIS.', path: pathOf(G) + '/vBC' }));
+
+      // alíquotas
+      if (it.gIBSUF && pUF !== null && !excRetorno) {
+        ctx.run('UB18-10');
+        var expUF = trReg ? 0 : (Y <= 2026 ? 0.1 : (Y <= 2028 ? 0.05 : null));
+        if (expUF !== null && diff(pUF, expUF, 0.00001)) ctx.add('erro', 'UB18-10', '1026', 'Alíquota do IBS da UF inválida.', o({ found: pUF, expected: expUF + '%' + (trReg ? ' (Tributação Regular informada)' : ' para ' + Y), path: pathOf(it.gIBSUF) + '/pIBSUF' }));
+      }
+      if (it.gIBSMun && pMun !== null && !excRetorno) {
+        ctx.run('UB37-10');
+        var expMun = trReg ? 0 : (Y <= 2026 ? 0 : (Y <= 2028 ? 0.05 : null));
+        if (expMun !== null && diff(pMun, expMun, 0.00001)) ctx.add('erro', 'UB37-10', '1036', 'Alíquota do IBS do Município inválida.', o({ found: pMun, expected: expMun + '%' + (trReg ? ' (Tributação Regular informada)' : ' para ' + Y), path: pathOf(it.gIBSMun) + '/pIBSMun' }));
+      }
+      var gALC = ch(it.gCBS, 'gALCZFMCBS');
+      if (it.gCBS && pC !== null) {
+        if (Y <= 2026 && !(fin === '5' && cred === '04')) {
+          ctx.run('UB56-10');
+          var exp = trReg ? 0 : 0.9;
+          var zeroOk = !trReg && pC === 0 && !ncmExcluidoZFM(it.NCM) && areaOf(X.emitMun) && areaOf(X.emitMun) === areaOf(X.destMun);
+          if (diff(pC, exp, 0.00001) && !zeroOk) ctx.add('erro', 'UB56-10', '1037', 'Alíquota da CBS inválida.', o({ found: pC, expected: exp + '%' + (trReg ? ' (Tributação Regular informada)' : ' em ' + Y + ' (0% apenas para emitente e destinatário na mesma área incentivada ZFM/ALC)'), path: pathOf(it.gCBS) + '/pCBS' }));
+        } else if (Y >= 2027) {
+          ctx.run('UB56-20');
+          if ((trReg || gALC) && pC !== 0 && !excRetorno) ctx.add('erro', 'UB56-20', '1037', 'Alíquota da CBS deve ser zero com Tributação Regular ou grupo gALCZFMCBS.', o({ found: pC, expected: '0', path: pathOf(it.gCBS) + '/pCBS' }));
+        }
+      }
+
+      // por esfera
+      var spheres = [
+        { g: it.gIBSUF, p: pUF, pTag: 'pIBSUF', vTag: 'vIBSUF', v: it.vIBSUF, rules: { dif: ['UB23-10', '1031', 'UF'], red: ['UB28-10', '1035'], val: ['UB35-10', '1041', 'do IBS da UF'], dev: ['UB24-10', '1111', 'IBS da UF'] } },
+        { g: it.gIBSMun, p: pMun, pTag: 'pIBSMun', vTag: 'vIBSMun', v: it.vIBSMun, rules: { dif: ['UB42-10', '1045', 'Município'], red: ['UB47-10', '1047'], val: ['UB54-10', '1052', 'do IBS do Município'], dev: ['UB43-10', '1112', 'IBS do Município'] } },
+        { g: it.gCBS, p: pC, pTag: 'pCBS', vTag: 'vCBS', v: it.vCBS, rules: { dif: ['UB61-10', '1062', 'CBS'], red: ['UB66-10', '1064'], val: ['UB67-10', '1069', 'da CBS'], dev: null } }
+      ];
+      spheres.forEach(function (s) {
+        if (!s.g || vBC === null) return;
+        var gRed = ch(s.g, 'gRed'), gDif = ch(s.g, 'gDif'), gDev = ch(s.g, 'gDevTrib');
+        var aliq = s.p;
+        if (gRed) {
+          var pRed = n(gRed, 'pRedAliq'), pEf = n(gRed, 'pAliqEfet');
+          ctx.run(s.rules.red[0]);
+          var ef = z(s.p) * (1 - z(pRed) / 100);
+          if (X.gCompraGov) ef = ef * (1 - z(X.pRedutor) / 100);
+          ef = r4(ef);
+          if (diff(pEf, ef, 0.0001)) ctx.add('erro', s.rules.red[0], s.rules.red[1], 'Alíquota efetiva (pAliqEfet) de ' + s.pTag.substr(1) + ' calculada incorretamente.', o({ found: pEf, expected: ef + (X.gCompraGov ? ' (com pRedutor ' + X.pRedutor + '%)' : ''), path: pathOf(gRed) + '/pAliqEfet' }));
+          aliq = pEf;
+        }
+        var vDif = gDif ? n(gDif, 'vDif') : 0;
+        if (gDif) {
+          ctx.run(s.rules.dif[0]);
+          var dc = r2(z(vBC) * z(aliq) / 100 * z(n(gDif, 'pDif')) / 100);
+          if (diff(vDif, dc, 0.01)) ctx.add('erro', s.rules.dif[0], s.rules.dif[1], 'Valor do Diferimento (' + s.rules.dif[2] + ') difere do calculado.', o({ found: fmt(vDif), expected: fmt(dc) + ' (± 0,01)', path: pathOf(gDif) + '/vDif' }));
+        }
+        var vDev = gDev ? n(gDev, 'vDevTrib') : 0;
+        if (gDev) {
+          if (s.rules.dev) {
+            ctx.run(s.rules.dev[0]);
+            ctx.add('erro', s.rules.dev[0], s.rules.dev[1], 'Grupo de Devolução do ' + s.rules.dev[2] + ' (gDevTrib) informado indevidamente.', o({ path: pathOf(gDev) }));
+          } else {
+            ctx.run('UB62-10');
+            if (m65) ctx.add('erro', 'UB62-10', '1187', 'Grupo de Devolução da CBS informado indevidamente (NFC-e).', o({ path: pathOf(gDev) }));
+            if (m55) {
+              ctx.run('UB62a-10');
+              var pDev = n(gDev, 'pDevTrib');
+              if (pDev === null) ctx.add('erro', 'UB62a-10', '1188', 'Percentual de devolução da CBS (pDevTrib) não informado.', o({ path: pathOf(gDev) }));
+              else {
+                ctx.run('UB63-10');
+                var dv = r2(z(vBC) * z(aliq) / 100 * pDev / 100);
+                if (diff(vDev, dv, 0.01)) ctx.add('erro', 'UB63-10', '1189', 'Valor da CBS devolvida difere do calculado.', o({ found: fmt(vDev), expected: fmt(dv) + ' (± 0,01)', path: pathOf(gDev) + '/vDevTrib' }));
+              }
+            }
+          }
+        }
+        ctx.run(s.rules.val[0]);
+        var vc = r2(z(vBC) * z(aliq) / 100 - z(vDif) - z(vDev));
+        if (s.v !== null && diff(s.v, vc, 0.01)) ctx.add('erro', s.rules.val[0], s.rules.val[1], 'Valor ' + s.rules.val[2] + ' (' + s.vTag + ') difere do calculado.', o({ found: fmt(s.v), expected: fmt(vc) + ' = vBC ' + fmt(vBC) + ' x ' + aliq + '%' + (vDif ? ' - vDif ' + fmt(vDif) : '') + (vDev ? ' - vDevTrib ' + fmt(vDev) : '') + ' (± 0,01)', path: pathOf(s.g) + '/' + s.vTag }));
+      });
+
+      // vIBS
+      ctx.run('UB54a-10');
+      var vCP = n(it.gCredPresOper, 'gIBSCredPres/vCredPres');
+      var vIBSc = r2(z(it.vIBSUF) + z(it.vIBSMun));
+      var vIBSc2 = vCP !== null ? r2(vIBSc - vCP) : null;
+      if (it.vIBS !== null && diff(it.vIBS, vIBSc, 0.001) && (vIBSc2 === null || diff(it.vIBS, vIBSc2, 0.001)))
+        ctx.add('erro', 'UB54a-10', '1150', 'Valor do IBS do item (vIBS) difere de vIBSUF + vIBSMun' + (vCP !== null ? ' (- vCredPres se indDeduzCredPres=1)' : '') + '.', o({ found: fmt(it.vIBS), expected: fmt(vIBSc) + (vIBSc2 !== null ? ' ou ' + fmt(vIBSc2) : ''), path: pathOf(G) + '/vIBS' }));
+
+      // ALC/ZFM CBS
+      if (gALC) {
+        ctx.run('UB66a-10');
+        if (!X.isufEmit) ctx.add('erro', 'UB66a-10', '1190', 'Inscrição do emitente na Suframa não informada (exigida com gALCZFMCBS).', o({ path: 'emit/ISUFEmit' }));
+        ctx.run('UB66a-20');
+        var sameArea = areaOf(X.emitMun) && areaOf(X.emitMun) === areaOf(X.destMun);
+        if (ncmExcluidoZFM(it.NCM) || !sameArea) ctx.add('erro', 'UB66a-20', '1191', 'Grupo gALCZFMCBS (alíquota zero da CBS) não permitido.', o({ found: 'NCM ' + it.NCM + ', mun. emit ' + X.emitMun + ', mun. dest ' + X.destMun, note: ncmExcluidoZFM(it.NCM) ? 'NCM excluído (armas, fumo, bebidas alcoólicas, automóveis, perfumaria).' : 'Emitente e destinatário não estão na mesma área incentivada.', path: pathOf(gALC) }));
+        if (t(gALC, 'tpALCZFMCBS') === '2') {
+          ctx.run('UB66c-10');
+          var np = t(gALC, 'nProcSuframa');
+          if (!np || /^0+$/.test(np)) ctx.add('erro', 'UB66c-10', '1192', 'Número do processo na Suframa não informado.', o({ path: pathOf(gALC) + '/nProcSuframa' }));
+        }
+        ctx.run('UB66e-10');
+        var vr = r2(z(vBC) * z(n(gALC, 'pAliqEfetRegCBS')) / 100);
+        if (diff(n(gALC, 'vTribRegCBS'), vr, 0.01)) ctx.add('erro', 'UB66e-10', '1218', 'vTribRegCBS (operação fora de área incentivada) difere do calculado.', o({ found: fmt(n(gALC, 'vTribRegCBS')), expected: fmt(vr), path: pathOf(gALC) + '/vTribRegCBS' }));
+      }
+
+      // Tributação regular
+      if (it.gTribRegular) {
+        var TR = it.gTribRegular;
+        [['UB72-10', '1040', 'pAliqEfetRegIBSUF', 'vTribRegIBSUF'], ['UB72b-10', '1051', 'pAliqEfetRegIBSMun', 'vTribRegIBSMun'], ['UB72d-10', '1068', 'pAliqEfetRegCBS', 'vTribRegCBS']].forEach(function (r) {
+          ctx.run(r[0]);
+          var c = r2(z(vBC) * z(n(TR, r[2])) / 100);
+          if (diff(n(TR, r[3]), c, 0.01)) ctx.add('erro', r[0], r[1], 'Valor do Tributo Regular (' + r[3] + ') difere do calculado.', o({ found: fmt(n(TR, r[3])), expected: fmt(c) + ' (± 0,01)', path: pathOf(TR) + '/' + r[3] }));
+        });
+        ctx.run('UB69-FMT');
+        var cr = t(TR, 'CSTReg'), cc = t(TR, 'cClassTribReg');
+        if (cr && cc && cc.substr(0, 3) !== cr) ctx.add('alerta', 'UB69-FMT', '', 'cClassTribReg não inicia pelo CSTReg informado.', o({ found: cr + ' / ' + cc, path: pathOf(TR) }));
+      }
+
+      // Compras governamentais
+      if (m55) {
+        ctx.run('UB82a-10'); ctx.run('UB82a-30');
+        if (X.gCompraGov && !it.gTribCompraGov) ctx.add('erro', 'UB82a-10', '1141', 'Grupo gTribCompraGov não informado em compra governamental.', o({ path: pathOf(G) }));
+        if (!X.gCompraGov && it.gTribCompraGov) ctx.add('erro', 'UB82a-30', '1144', 'Grupo gTribCompraGov informado indevidamente (sem gCompraGov).', o({ path: pathOf(it.gTribCompraGov) }));
+        if (it.gTribCompraGov) {
+          ctx.run('UB82a-20');
+          var TG = it.gTribCompraGov;
+          var s1 = r2(z(n(TG, 'vTribIBSUF')) + z(n(TG, 'vTribIBSMun')) + z(n(TG, 'vTribCBS')));
+          var s2 = r2(z(it.vIBSUF) + z(it.vIBSMun) + z(it.vCBS));
+          if (diff(s1, s2, 0.04)) ctx.add('erro', 'UB82a-20', '1142', 'Soma dos valores de IBS e CBS em compras governamentais divergente.', o({ found: fmt(s1), expected: fmt(s2) + ' (± 0,04)', path: pathOf(TG) }));
+        }
+        if (X.gCompraGov) {
+          ['UB26-20', 'UB45-20', 'UB64-20'].forEach(function (rid, i) {
+            var g = [it.gIBSUF, it.gIBSMun, it.gCBS][i];
+            ctx.run(rid);
+            if (g && !ch(g, 'gRed')) ctx.add('erro', rid, ['1033', '1074', '1079'][i], 'Grupo de redução de alíquota (gRed) não informado em compra governamental.', o({ path: pathOf(g) }));
+          });
+        }
+      }
+    }
+
+    // Monofasia
+    if (it.gIBSCBSMono) checkMono(ctx, X, it, o);
+
+    // gTransfCred
+    if (it.gTransfCred && m55) {
+      ctx.run('UB106-30'); ctx.run('UB106-31'); ctx.run('UB106-40');
+      if (fin !== '6') ctx.add('erro', 'UB106-30', '1133', 'Finalidade incompatível com o grupo de transferência de crédito (exige finNFe=6).', o({ found: 'finNFe=' + fin, path: pathOf(it.gTransfCred) }));
+      if (deb !== '05' && deb !== '01') ctx.add('erro', 'UB106-31', '1168', 'Tipo de Nota de Débito incompatível com transferência de crédito (exige 01 ou 05).', o({ found: deb, path: pathOf(it.gTransfCred) }));
+      if (!(z(n(it.gTransfCred, 'vIBS')) > 0 || z(n(it.gTransfCred, 'vCBS')) > 0)) ctx.add('erro', 'UB106-40', '1129', 'Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito.', o({ path: pathOf(it.gTransfCred) }));
+    }
+    if (it.gAjusteCompet) {
+      ctx.run('UB112-30');
+      if (m55 && !(z(n(it.gAjusteCompet, 'vIBS')) > 0 || z(n(it.gAjusteCompet, 'vCBS')) > 0)) ctx.add('erro', 'UB112-30', '1171', 'Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência.', o({ path: pathOf(it.gAjusteCompet) }));
+      ctx.run('UB113-FMT');
+      var ca = t(it.gAjusteCompet, 'competApur');
+      if (ca && RX.AAAAMM.test(ca) && ca > isoMonth(ctx.today)) ctx.add('alerta', 'UB113-FMT', '', 'competApur do ajuste de competência posterior ao mês atual (deve ser período atual ou retroativo).', o({ found: ca, path: pathOf(it.gAjusteCompet) + '/competApur' }));
+    }
+    if (m55 && deb === '07') {
+      ctx.run('UB116-20');
+      if (!it.gEstornoCred) ctx.add('erro', 'UB116-20', '1173', 'Grupo de Estorno de Crédito não informado (obrigatório para tpNFDebito=07).', o({ path: pathOf(it.IBSCBS) }));
+    }
+    if (it.gEstornoCred && m55 && deb !== '07') {
+      ctx.run('UB116-30');
+      if (!(z(n(it.gEstornoCred, 'vIBSEstCred')) > 0 || z(n(it.gEstornoCred, 'vCBSEstCred')) > 0)) ctx.add('erro', 'UB116-30', '1174', 'Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito.', o({ path: pathOf(it.gEstornoCred) }));
+    }
+    // Crédito presumido
+    if (it.gCredPresOper) {
+      ctx.run('UB120-10');
+      if (m65) ctx.add('erro', 'UB120-10', '1049', 'Não é permitido o uso de Crédito Presumido na NFC-e.', o({ path: pathOf(it.gCredPresOper) }));
+      var cCP = Number(t(it.gCredPresOper, 'cCredPres'));
+      [['gIBSCredPres', 'UB125-10', '1107', 'UB126-10', '1056', 2033, 'IBS'], ['gCBSCredPres', 'UB129-10', '1124', 'UB130-10', '1060', 2027, 'CBS']].forEach(function (r) {
+        var g = ch(it.gCredPresOper, r[0]);
+        if (!g || !m55) return;
+        var vcp = n(g, 'vCredPres');
+        if (cCP === 4) {
+          ctx.run(r[1]);
+          if (vcp !== null && vcp > z(it.vProd)) ctx.add('erro', r[1], r[2], 'Valor do Crédito Presumido do ' + r[6] + ' não pode ser superior a vProd.', o({ found: fmt(vcp), expected: '<= ' + fmt(it.vProd), path: pathOf(g) + '/vCredPres' }));
+        }
+        if (ch(g, 'vCredPresCondSus')) {
+          ctx.run(r[3]);
+          if (Y < r[5] || cCP !== 4) ctx.add('erro', r[3], r[4], 'Valor do Crédito Presumido em condição suspensiva do ' + r[6] + ' informado indevidamente.', o({ note: 'Somente a partir de ' + r[5] + ' e para cCredPres=4.', path: pathOf(g) + '/vCredPresCondSus' }));
+        }
+      });
+    }
+    // ZFM crédito presumido
+    if (it.gCredPresIBSZFM) {
+      ctx.run('UB131-10');
+      if (m65) ctx.add('erro', 'UB131-10', '1138', 'Não é permitido o uso de Crédito Presumido ZFM na NFC-e.', o({ path: pathOf(it.gCredPresIBSZFM) }));
+      if (m55) {
+        ctx.run('UB131-40');
+        if (cred !== '02') ctx.add('erro', 'UB131-40', '1158', 'Tipo de Nota de Crédito não permite o grupo gCredPresIBSZFM (exige tpNFCredito=02).', o({ found: cred || '-', path: pathOf(it.gCredPresIBSZFM) }));
+        ctx.run('UB132-10');
+        var cap = t(it.gCredPresIBSZFM, 'competApur');
+        if (cap && cap > isoMonth(ctx.today)) ctx.add('erro', 'UB132-10', '1160', 'Ano e mês referência do período de apuração superior ao ano e mês atual.', o({ found: cap, path: pathOf(it.gCredPresIBSZFM) + '/competApur' }));
+      }
+    } else if (m55 && cred === '02') {
+      ctx.run('UB131-50');
+      ctx.add('erro', 'UB131-50', '1159', 'Tipo de Nota de Crédito 02 exige o grupo gCredPresIBSZFM.', o({ path: pathOf(it.IBSCBS) }));
+    }
+  }
+
+  function isoMonth(d) { var m = d.getMonth() + 1; return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
+
+  function checkMono(ctx, X, it, o) {
+    var M = it.gIBSCBSMono, Y = X.year;
+    var ibsAR = d1(M, 'gIBSMonoAdRem'), ibsAV = d1(M, 'gIBSMonoAdValorem'), cbsAR = d1(M, 'gCBSMonoAdRem'), cbsAV = d1(M, 'gCBSMonoAdValorem');
+    // grupos antigos (layout anterior à v1.50)
+    if (!ibsAR && !ibsAV && !cbsAR && !cbsAV && ch(M, 'gMonoPadrao')) {
+      ctx.run('UB84-LAY');
+      ctx.add('erro', 'UB84-LAY', '225', 'gIBSCBSMono no leiaute anterior à NT 2025.002 v1.50 (sem separação Ad Rem / Ad Valorem).', o({ path: pathOf(M), note: 'Layout reformulado em produção a partir de 16/11/2026.' }));
+    }
+    ctx.run('UB85a-10'); ctx.run('UB90-10'); ctx.run('UB95a-10'); ctx.run('UB100-10');
+    if (ibsAR && Y <= 2028) ctx.add('erro', 'UB85a-10', '1219', 'Tributação Monofásica Ad Rem do IBS informada indevidamente (até 2028 o IBS monofásico é Ad Valorem).', o({ path: pathOf(ibsAR) }));
+    if (ibsAV && Y > 2028) ctx.add('erro', 'UB90-10', '1228', 'Tributação Monofásica Ad Valorem do IBS informada indevidamente (a partir de 2029 é Ad Rem).', o({ path: pathOf(ibsAV) }));
+    if (cbsAR && Y <= 2026 && X.tpAmb !== '2') ctx.add('erro', 'UB95a-10', '1245', 'Tributação Monofásica Ad Rem da CBS informada indevidamente (em 2026 a CBS monofásica é Ad Valorem).', o({ path: pathOf(cbsAR) }));
+    if (cbsAV && Y > 2026) ctx.add('erro', 'UB100-10', '1258', 'Tributação Monofásica Ad Valorem da CBS informada indevidamente (a partir de 2027 é Ad Rem).', o({ path: pathOf(cbsAV) }));
+    // ad rem: vMono = q x adRem
+    [[ibsAR, 'gMonoPadrao', 'qBCMono', 'adRemIBS', 'vIBSMono', 'UB86c-10', '1221'], [ibsAR, 'gMonoReten', 'qBCMonoReten', 'adRemIBSReten', 'vIBSMonoReten', 'UB87c-10', '1222'],
+     [cbsAR, 'gMonoPadrao', 'qBCMono', 'adRemCBS', 'vCBSMono', 'UB96c-10', '1249'], [cbsAR, 'gMonoReten', 'qBCMonoReten', 'adRemCBSReten', 'vCBSMonoReten', 'UB97c-10', '1252']].forEach(function (r) {
+      var g = ch(r[0], r[1]); if (!g) return;
+      ctx.run(r[5]);
+      var c = r2(z(n(g, r[2])) * z(n(g, r[3])));
+      if (diff(n(g, r[4]), c, 0.01)) ctx.add('erro', r[5], r[6], r[4] + ' (Ad Rem) difere do calculado (' + r[2] + ' x ' + r[3] + ').', o({ found: fmt(n(g, r[4])), expected: fmt(c), path: pathOf(g) + '/' + r[4] }));
+    });
+    // ad valorem
+    var avChecks = [[ibsAV, 'gMonoPadrao', 'vBCMono', 'pAliqMonoUF', 'vIBSMonoUF', 'UB91c-10', '1232'], [ibsAV, 'gMonoPadrao', 'vBCMono', 'pAliqMonoMun', 'vIBSMonoMun', 'UB91e-10', '1233'],
+      [ibsAV, 'gMonoReten', 'vBCMonoReten', 'pAliqMonoReten', 'vIBSMonoReten', 'UB92c-10', '1237'],
+      [cbsAV, 'gMonoPadrao', 'vBCMono', 'pAliqMonoCBS', 'vCBSMono', 'UB101c-10', '1262'], [cbsAV, 'gMonoReten', 'vBCMonoReten', 'pAliqMonoReten', 'vCBSMonoReten', 'UB102c-10', '1265']];
+    avChecks.forEach(function (r) {
+      var g = ch(r[0], r[1]); if (!g) return;
+      ctx.run(r[5]);
+      var c = r2(z(n(g, r[2])) * z(n(g, r[3])) / 100);
+      if (diff(n(g, r[4]), c, 0.01)) ctx.add('erro', r[5], r[6], r[4] + ' (Ad Valorem) difere do calculado (' + r[2] + ' x ' + r[3] + ' / 100).', o({ found: fmt(n(g, r[4])), expected: fmt(c), path: pathOf(g) + '/' + r[4] }));
+    });
+    var gp = ch(ibsAV, 'gMonoPadrao');
+    if (gp) {
+      ctx.run('UB91f-10');
+      var s = r2(z(n(gp, 'vIBSMonoUF')) + z(n(gp, 'vIBSMonoMun')));
+      if (diff(n(gp, 'vIBSMono'), s, 0.01)) ctx.add('erro', 'UB91f-10', '1234', 'vIBSMono (Ad Valorem) difere de vIBSMonoUF + vIBSMonoMun.', o({ found: fmt(n(gp, 'vIBSMono')), expected: fmt(s), path: pathOf(gp) + '/vIBSMono' }));
+    }
+    ctx.run('UB105a-10'); ctx.run('UB105b-10');
+    var ti = r2(sumDesc(M, 'vIBSMono') + sumDesc(M, 'vIBSMonoReten'));
+    var tc = r2(sumDesc(M, 'vCBSMono') + sumDesc(M, 'vCBSMonoReten'));
+    if (diff(it.vTotIBSMonoItem, ti, 0.01)) ctx.add('futura', 'UB105a-10', '1070', 'vTotIBSMonoItem difere de vIBSMono + vIBSMonoReten.', o({ found: fmt(it.vTotIBSMonoItem), expected: fmt(ti), note: 'Implementação futura.', path: pathOf(M) + '/vTotIBSMonoItem' }));
+    if (diff(it.vTotCBSMonoItem, tc, 0.01)) ctx.add('futura', 'UB105b-10', '1071', 'vTotCBSMonoItem difere de vCBSMono + vCBSMonoReten.', o({ found: fmt(it.vTotCBSMonoItem), expected: fmt(tc), note: 'Implementação futura.', path: pathOf(M) + '/vTotCBSMonoItem' }));
+  }
+
+  /* ---------- regras entre itens / referenciamento ---------- */
+  function checkCrossItems(ctx, X) {
+    var m55 = X.mod === '55', m65 = X.mod === '65', fin = X.finNFe, deb = X.tpNFDebito, cred = X.tpNFCredito;
+    var withRef = X.items.filter(function (it) { return it.DFeRef; });
+    var hasHeaderRefNFe = X.nfref.some(function (r) { return !!t(r, 'refNFe'); });
+    withRef.forEach(function (it) {
+      var o = { nItem: it.nItem, path: pathOf(it.DFeRef) };
+      if (m65) { ctx.run('VC02-04'); ctx.add('erro', 'VC02-04', '708', 'NFC-e não pode referenciar documento fiscal.', o); }
+      if (m55) {
+        ctx.run('VC02-05');
+        if (X.nfref.length) ctx.add('erro', 'VC02-05', '1010', 'NF-e com referenciamento de documento a nível de nota e a nível de item.', o);
+        ctx.run('VC02-07');
+        if (fin === '5' && cred !== '06') ctx.add('erro', 'VC02-07', '1042', 'NF-e de crédito com referenciamento a nível de item informado indevidamente.', o);
+        ctx.run('VC02-KEY');
+        if (!it.refKey || !RX.KEY.test(it.refKey) || !keyDvOk(it.refKey)) ctx.add('erro', 'VC02-KEY', '', 'Chave de acesso do DFeReferenciado inválida (tamanho ou dígito verificador).', { nItem: it.nItem, path: pathOf(it.DFeRef) + '/chaveAcesso', found: it.refKey });
+        ctx.run('VC03-10');
+        if (deb === '03' && it.refItem) ctx.add('erro', 'VC03-10', '1039', 'nItem do DFeReferenciado informado indevidamente (tpNFDebito=03).', o);
+        if (deb !== '03' && !it.refItem) { ctx.run('VC03-20'); ctx.add('futura', 'VC03-20', '1048', 'nItem do DFeReferenciado não informado.', { nItem: it.nItem, path: o.path, note: 'Implementação futura. Opcional na devolução conforme v1.53.' }); }
+      }
+    });
+    if (m55) {
+      if (deb === '03' || deb === '04' || (fin === '5' && cred === '06')) {
+        ctx.run('VC02-10');
+        X.items.forEach(function (it) { if (!it.refKey) ctx.add('erro', 'VC02-10', '1038', 'DFeReferenciado não informado.', { nItem: it.nItem, path: pathOf(it.det) }); });
+      }
+      if (fin === '4' && !hasHeaderRefNFe) {
+        ctx.run('VC02-14');
+        X.items.forEach(function (it) {
+          if (!it.refKey && ['5921', '6921'].indexOf(it.CFOP) < 0) ctx.add('erro', 'VC02-14', '321', 'NF-e de devolução sem documento referenciado (nem refNFe no cabeçalho, nem DFeReferenciado no item).', { nItem: it.nItem, path: pathOf(it.det), note: 'Produção a partir de 03/11/2026.' });
+        });
+      }
+      if (withRef.length) {
+        ctx.run('VC02-20');
+        var seen = {};
+        withRef.forEach(function (it) {
+          var k = it.refKey + '#' + (it.refItem || '');
+          if (seen[k]) ctx.add('futura', 'VC02-20', '1072', 'DFe/Item referenciado em duplicidade.', { nItem: it.nItem, path: pathOf(it.DFeRef), found: it.refKey + (it.refItem ? ' item ' + it.refItem : ''), note: 'Implementação futura.' });
+          seen[k] = 1;
+        });
+        if (!(deb === '03' || deb === '07' || fin === '4')) {
+          ctx.run('VC02-30');
+          var keys = withRef.map(function (it) { return it.refKey; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+          if (keys.length > 1) ctx.add('erro', 'VC02-30', '1130', 'Mais de um documento fiscal referenciado nos itens.', { found: keys.length + ' chaves distintas' });
+        }
+        if (fin === '4') {
+          ctx.run('VC02-40');
+          var bases = withRef.filter(function (it) { return it.refKey && it.refKey.length === 44; }).map(function (it) {
+            var kk = parseKey(it.refKey); var s = Number(kk.serie);
+            return s >= 910 && s <= 969 ? kk.doc.substr(3) : kk.doc.substr(0, 8);
+          }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+          if (bases.length > 1) ctx.add('erro', 'VC02-40', '1193', 'Emitente das NF-e referenciadas deve ser o mesmo em todos os itens (CNPJ base/CPF).', { found: bases.join(', ') });
+          if (X.tpNF === '1') ctx.add('info', 'VC02-50', '', 'VC02-50 depende do tpNF do documento referenciado (dado da SEFAZ). Confira: se a NF-e referenciada for de saída, o emitente dela deve ser o destinatário desta nota.', {});
+        }
+      }
+    }
+    // UB133-10
+    var tps = {};
+    X.items.forEach(function (it) {
+      var v = t(it.gCredPresIBSZFM, 'tpCredPresIBSZFM');
+      if (v === null) return;
+      ctx.run('UB133-10');
+      if (tps[v]) ctx.add('erro', 'UB133-10', '1136', 'Não é possível repetir o Tipo de Classificação do crédito presumido na ZFM neste DFe.', { nItem: it.nItem, found: v, path: pathOf(it.gCredPresIBSZFM) });
+      tps[v] = 1;
+    });
+  }
+
+  /* ---------- totais ---------- */
+  function checkTotals(ctx, X) {
+    var T = X.IBSCBSTot, Y = X.year, items = X.items, s8 = 'NT 2026.008 v1.01';
+    var cmp = [];
+    ctx.totalsCmp = cmp;
+    function rec(rule, cStat, label, tagVal, calc, tol, sev, note, src) {
+      ctx.run(rule);
+      var ok = !(tagVal === null && calc === 0) ? !diff(tagVal, calc, tol === undefined ? 0.001 : tol) : true;
+      cmp.push({ rule: rule, label: label, xml: tagVal, calc: calc, ok: ok });
+      if (!ok) ctx.add(sev || 'erro', rule, cStat, label + ' difere da soma dos itens.', { found: fmt(tagVal), expected: fmt(calc), note: note || '', source: src || 'NT 2025.002 v1.53', path: 'total' });
+    }
+    // W07-10 / vNF clássico
+    if (X.ICMSTot) {
+      rec('W07-10', '564', 'Total dos Produtos (vProd)', n(X.ICMSTot, 'vProd'), sum(items.filter(function (i) { return i.indTot === '1'; }).map(function (i) { return i.vProd; })));
+      ctx.run('W16-VNF');
+      var tt = X.ICMSTot;
+      var deson = sum(items.filter(function (i) { return i.indDeduzDeson === '1'; }).map(function (i) { return i.vICMSDeson; }));
+      var pisst = sum(items.filter(function (i) { return i.indSomaPISST === '1'; }).map(function (i) { return i.vPISST; }));
+      var cofst = sum(items.filter(function (i) { return i.indSomaCOFINSST === '1'; }).map(function (i) { return i.vCOFINSST; }));
+      var vServ = n(X.total, 'ISSQNtot/vServ');
+      var base = z(n(tt, 'vProd')) - z(n(tt, 'vDesc')) - deson + z(n(tt, 'vST')) + z(n(tt, 'vFCPST')) + z(n(tt, 'vFrete')) + z(n(tt, 'vSeg')) + z(n(tt, 'vOutro')) + z(n(tt, 'vII')) + z(n(tt, 'vIPI')) + z(n(tt, 'vIPIDevol')) + z(vServ) + pisst + cofst;
+      var v1 = r2(base), v2 = r2(base + z(n(tt, 'vICMSMonoReten')));
+      if (X.vNF !== null && diff(X.vNF, v1, 0.01) && diff(X.vNF, v2, 0.01))
+        ctx.add('erro', 'W16-VNF', '610', 'Total da NF (vNF) difere do somatório dos valores que o compõem.', { found: fmt(X.vNF), expected: fmt(v1) + (v2 !== v1 ? ' ou ' + fmt(v2) + ' (com vICMSMonoReten)' : ''), source: 'MOC 7.0 (W16)', path: 'total/ICMSTot/vNF', note: 'vNF = vProd - vDesc - vICMSDeson(indDeduzDeson=1) + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ (+ PIS/COFINS ST se indSoma=1).' });
+    }
+    // NT 2026.008 - vProdLiqTot
+    var liqItems = items.filter(function (i) { return i.hasvProdLiq; });
+    if (liqItems.length) {
+      ctx.run('W01a-10');
+      if (!X.vProdLiqTotEl) ctx.add('erro', 'W01a-10', '1282', 'Total Líquido (vProdLiqTot) não informado.', { source: s8, path: 'total/vProdLiqTot' });
+    }
+    if (X.vProdLiqTotEl) rec('W01a-20', '1283', 'Total Líquido (vProdLiqTot)', num(t(X.vProdLiqTotEl)), sum(liqItems.map(function (i) { return i.vProdLiq; })), 0.001, 'erro', '', s8);
+
+    // IS
+    var itemsIS = items.filter(function (i) { return i.IS; });
+    ctx.run('W31-10'); ctx.run('W31-20');
+    if (X.ISTot && !itemsIS.length) ctx.add('erro', 'W31-10', '1073', 'Total de IS informado indevidamente (nenhum item com IS).', { path: 'total/ISTot' });
+    if (!X.ISTot && itemsIS.length) ctx.add('erro', 'W31-20', '1117', 'Total de IS não informado (há itens com IS).', { path: 'total' });
+    if (X.ISTot) rec('W33-10', '1075', 'Total do Imposto Seletivo (vIS)', n(X.ISTot, 'vIS'), sum(itemsIS.map(function (i) { return i.vIS; })), 0.001, 'futura', 'Implementação futura.');
+
+    // IBS/CBS
+    var itemsIB = items.filter(function (i) { return i.IBSCBS; });
+    ctx.run('W34-10'); ctx.run('W34-20');
+    if (T && !itemsIB.length) ctx.add('erro', 'W34-10', '1118', 'Total de IBS e CBS informado indevidamente (nenhum item com IBSCBS).', { path: 'total/IBSCBSTot' });
+    if (!T && itemsIB.length) ctx.add('erro', 'W34-20', '1119', 'Total de IBS e CBS não informado (há itens com IBSCBS).', { path: 'total' });
+    if (T) {
+      var gIBS = ch(T, 'gIBS'), gCBS = ch(T, 'gCBS'), gMono = ch(T, 'gMono'), gEst = ch(T, 'gEstornoCred');
+      var sI = function (f) { return sum(itemsIB.map(f)); };
+      var difOf = function (g) { return function (i) { return g(i) ? n(ch(g(i), 'gDif'), 'vDif') : 0; }; };
+      var devOf = function (g) { return function (i) { return g(i) ? n(ch(g(i), 'gDevTrib'), 'vDevTrib') : 0; }; };
+      var UF = function (i) { return i.gIBSUF; }, MU = function (i) { return i.gIBSMun; }, CB = function (i) { return i.gCBS; };
+      rec('W35-10', '1076', 'Total da BC do IBS/CBS (vBCIBSCBS)', n(T, 'vBCIBSCBS'), sI(function (i) { return i.vBC; }));
+      if (gIBS) {
+        rec('W38-10', '1077', 'Total Diferimento IBS UF', n(gIBS, 'gIBSUF/vDif'), sI(difOf(UF)));
+        rec('W39-10', '1078', 'Total Devolvido IBS UF', n(gIBS, 'gIBSUF/vDevTrib'), sI(devOf(UF)));
+        rec('W41-10', '1080', 'Total IBS UF (vIBSUF)', n(gIBS, 'gIBSUF/vIBSUF'), sI(function (i) { return i.vIBSUF; }));
+        rec('W43-10', '1081', 'Total Diferimento IBS Municipal', n(gIBS, 'gIBSMun/vDif'), sI(difOf(MU)));
+        rec('W44-10', '1082', 'Total Devolvido IBS Municipal', n(gIBS, 'gIBSMun/vDevTrib'), sI(devOf(MU)));
+        rec('W46-10', '1084', 'Total IBS Municipal (vIBSMun)', n(gIBS, 'gIBSMun/vIBSMun'), sI(function (i) { return i.vIBSMun; }));
+        rec('W47-10', '1085', 'Total do IBS (vIBS)', n(gIBS, 'vIBS'), sI(function (i) { return i.vIBS; }));
+        rec('W48-10', '1086', 'Total Crédito Presumido IBS', n(gIBS, 'vCredPres'), sI(function (i) { return n(i.gCredPresOper, 'gIBSCredPres/vCredPres'); }));
+      } else if (itemsIB.some(function (i) { return i.gIBSCBS; })) {
+        ctx.run('W36-REQ'); ctx.add('alerta', 'W36-REQ', '', 'Grupo total gIBS ausente embora existam itens com gIBSCBS.', { path: 'total/IBSCBSTot' });
+      }
+      if (gCBS) {
+        rec('W53-10', '1088', 'Total Diferimento CBS', n(gCBS, 'vDif'), sI(difOf(CB)));
+        rec('W54-10', '1089', 'Total Devolvido CBS', n(gCBS, 'vDevTrib'), sI(devOf(CB)));
+        rec('W56-10', '1091', 'Total da CBS (vCBS)', n(gCBS, 'vCBS'), sI(function (i) { return i.vCBS; }));
+        rec('W56a-10', '1087', 'Total Crédito Presumido CBS', n(gCBS, 'vCredPres'), sI(function (i) { return n(i.gCredPresOper, 'gCBSCredPres/vCredPres'); }));
+      }
+      var monoSum = function (tag) { return sI(function (i) { return i.gIBSCBSMono ? sumDesc(i.gIBSCBSMono, tag) : 0; }); };
+      if (gMono || itemsIB.some(function (i) { return i.gIBSCBSMono; })) {
+        rec('W58-10', '1092', 'Total IBS monofásico', n(gMono, 'vIBSMono'), monoSum('vIBSMono'));
+        rec('W59-10', '1093', 'Total CBS monofásica', n(gMono, 'vCBSMono'), monoSum('vCBSMono'));
+        rec('W59a-10', '1120', 'Total IBS monofásico sujeito à retenção', n(gMono, 'vIBSMonoReten'), monoSum('vIBSMonoReten'));
+        rec('W59b-10', '1121', 'Total CBS monofásica sujeita à retenção', n(gMono, 'vCBSMonoReten'), monoSum('vCBSMonoReten'));
+        rec('W59c-10', '1122', 'Total IBS monofásico retido anteriormente', n(gMono, 'vIBSMonoRet'), monoSum('vIBSMonoRet'));
+        rec('W59d-10', '1123', 'Total CBS monofásica retida anteriormente', n(gMono, 'vCBSMonoRet'), monoSum('vCBSMonoRet'));
+      }
+      if (gEst || itemsIB.some(function (i) { return i.gEstornoCred; })) {
+        rec('W59f-10', '1176', 'Total do IBS estornado', n(gEst, 'vIBSEstCred'), sI(function (i) { return n(i.gEstornoCred, 'vIBSEstCred'); }));
+        rec('W59g-10', '1177', 'Total da CBS estornada', n(gEst, 'vCBSEstCred'), sI(function (i) { return n(i.gEstornoCred, 'vCBSEstCred'); }));
+      }
+      ctx.run('W60-05');
+      if (X.vNFTot === null) ctx.add('futura', 'W60-05', '1004', 'Valor total da NF-e com IBS/CBS/IS (vNFTot) não informado.', { note: 'Implementação futura.', path: 'total/vNFTot' });
+    }
+    // vItem (VB01) e vNFTot
+    var useRTC = Y >= 2027;
+    var anyVItem = false;
+    items.forEach(function (it) {
+      if (it.gIBSCBS && it.vItem === null) { ctx.run('VB01-05'); ctx.add('futura', 'VB01-05', '1137', 'Valor total do Item (vItem) não informado.', { nItem: it.nItem, note: 'Implementação futura.', path: pathOf(it.det) + '/vItem' }); }
+      if (it.vItem === null) return;
+      anyVItem = true;
+      if (/^3/.test(it.CFOP || '')) return; // Exceção 2 (importação)
+      var rule = it.tpOp === '2' ? 'VB01-20' : 'VB01-10';
+      ctx.run(rule);
+      var v = z(it.vProd) - z(it.vDesc) - (it.indDeduzDeson === '1' ? z(it.vICMSDeson) : 0) + z(it.vFrete) + z(it.vSeg) + z(it.vOutro) + z(it.vII) + z(it.vIPI)
+        + (it.indSomaPISST === '1' ? z(it.vPISST) : 0) + (it.indSomaCOFINSST === '1' ? z(it.vCOFINSST) : 0);
+      if (rule === 'VB01-10') v += z(it.vICMSST) + z(it.vICMSMonoReten) + z(it.vFCPST) + z(it.vIPIDevol);
+      if (useRTC) { v += z(it.vIBS) + z(it.vCBS) + z(it.vIS); if (rule === 'VB01-10') v += z(it.vTotIBSMonoItem) + z(it.vTotCBSMonoItem); }
+      v = r2(v);
+      if (diff(it.vItem, v, 0.01)) ctx.add('futura', rule, '1105', 'Valor total do Item (vItem) difere do somatório dos valores que o compõem.', { nItem: it.nItem, found: fmt(it.vItem), expected: fmt(v) + (useRTC ? ' (inclui IBS/CBS/IS)' : ' (em 2025/2026 sem IBS/CBS/IS)'), note: 'Implementação futura (NT 2026.008 v1.01).', source: s8, path: pathOf(it.det) + '/vItem' });
+    });
+    if (X.vNFTot !== null) {
+      var sv = sum(items.map(function (i) { return i.vItem; }));
+      rec('W60-10', '1094', 'Valor total da NF-e com IBS/CBS/IS (vNFTot)', X.vNFTot, sv, 0.001, 'futura', 'Implementação futura. vNFTot = soma de vItem.');
+    }
+  }
+
+  /* ---------- DANFE (NT 2026.010) ---------- */
+  function buildDanfe(X) {
+    var T = X.IBSCBSTot;
+    var tot = {
+      vCBS: n(T, 'gCBS/vCBS'), vIBSUF: n(T, 'gIBS/gIBSUF/vIBSUF'), vIBSMun: n(T, 'gIBS/gIBSMun/vIBSMun'), vIS: n(X.ISTot, 'vIS'),
+      vIBSMono: n(T, 'gMono/vIBSMono'), vCBSMono: n(T, 'gMono/vCBSMono'), vIBSMonoReten: n(T, 'gMono/vIBSMonoReten'), vCBSMonoReten: n(T, 'gMono/vCBSMonoReten'),
+      hasMono: !!(T && ch(T, 'gMono'))
+    };
+    var items = X.items.map(function (it) {
+      function aliq(g, tag) {
+        if (!g) return { v: null, efet: false };
+        var gr = ch(g, 'gRed');
+        return gr ? { v: n(gr, 'pAliqEfet'), efet: true } : { v: n(g, tag), efet: false };
+      }
+      return {
+        nItem: it.nItem, xProd: it.xProd, NCM: it.NCM, CFOP: it.CFOP, CST: it.CSTICMS, cClassTrib: it.cClassTrib, uCom: it.uCom,
+        qCom: it.qCom, vUnCom: it.vUnCom, vProd: it.vProd,
+        bcICMS: it.vBCICMS, pICMS: it.pICMS, vICMS: it.vICMS, bcIPI: it.vBCIPI, pIPI: it.pIPI, vIPI: it.vIPI,
+        bcIBSCBS: it.vBC, aUF: aliq(it.gIBSUF, 'pIBSUF'), aMun: aliq(it.gIBSMun, 'pIBSMun'), aCBS: aliq(it.gCBS, 'pCBS'),
+        vIBSUF: it.vIBSUF, vIBSMun: it.vIBSMun, vCBS: it.vCBS, bcIS: it.vBCIS, pIS: it.pIS, vIS: it.vIS
+      };
+    });
+    return { crt: X.crt, crtDesc: CRT[X.crt] || '', totals: tot, items: items, vNF: X.vNF, vProd: n(X.ICMSTot, 'vProd') };
+  }
+
+  return {
+    VERSION: VERSION, validate: validate, fmt: fmt,
+    _test: { mod11Dv: mod11Dv, keyDvOk: keyDvOk, cnpjOk: cnpjOk, cpfOk: cpfOk, baseRTC: baseRTC }
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = NFeRTC;
+
+window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cnfeProc xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\">\n\u003cNFe xmlns=\"http://www.portalfiscal.inf.br/nfe\">\n\u003cinfNFe versao=\"4.00\" Id=\"NFe35261211222333000181550010000012341123456785\">\n\u003cide>\u003ccUF>35\u003c/cUF>\u003ccNF>12345678\u003c/cNF>\u003cnatOp>VENDA\u003c/natOp>\u003cmod>55\u003c/mod>\u003cserie>1\u003c/serie>\u003cnNF>1234\u003c/nNF>\n\u003cdhEmi>2026-12-01T10:00:00-03:00\u003c/dhEmi>\u003ctpNF>1\u003c/tpNF>\u003cidDest>1\u003c/idDest>\u003ccMunFG>3550308\u003c/cMunFG>\u003ctpImp>1\u003c/tpImp>\u003ctpEmis>1\u003c/tpEmis>\u003ccDV>4\u003c/cDV>\u003ctpAmb>2\u003c/tpAmb>\n\u003cfinNFe>6\u003c/finNFe>\u003cindFinal>0\u003c/indFinal>\u003cindPres>1\u003c/indPres>\u003cprocEmi>0\u003c/procEmi>\u003cverProc>SAP 1.0\u003c/verProc>\u003c/ide>\n\u003cemit>\u003cCNPJ>11222333000181\u003c/CNPJ>\u003cxNome>EMPRESA EXEMPLO LTDA\u003c/xNome>\u003cenderEmit>\u003cxLgr>Rua A\u003c/xLgr>\u003cnro>1\u003c/nro>\u003cxBairro>Centro\u003c/xBairro>\u003ccMun>3550308\u003c/cMun>\u003cxMun>Sao Paulo\u003c/xMun>\u003cUF>SP\u003c/UF>\u003cCEP>01000000\u003c/CEP>\u003c/enderEmit>\u003cIE>111111111111\u003c/IE>\u003cCRT>3\u003c/CRT>\u003c/emit>\n\u003cdest>\u003cCNPJ>11444777000161\u003c/CNPJ>\u003cxNome>CLIENTE EXEMPLO SA\u003c/xNome>\u003cenderDest>\u003cxLgr>Av B\u003c/xLgr>\u003cnro>2\u003c/nro>\u003cxBairro>Centro\u003c/xBairro>\u003ccMun>3550308\u003c/cMun>\u003cxMun>Sao Paulo\u003c/xMun>\u003cUF>SP\u003c/UF>\u003cCEP>01000000\u003c/CEP>\u003c/enderDest>\u003cindIEDest>1\u003c/indIEDest>\u003cIE>222222222222\u003c/IE>\u003c/dest>\n\u003cdet nItem=\"1\">\u003cprod>\u003ccProd>P1\u003c/cProd>\u003ccEAN>SEM GTIN\u003c/cEAN>\u003cxProd>VALVULA INDUSTRIAL\u003c/xProd>\u003cNCM>84819090\u003c/NCM>\u003cCFOP>5102\u003c/CFOP>\u003cuCom>UN\u003c/uCom>\u003cqCom>10.0000\u003c/qCom>\u003cvUnCom>100.0000000000\u003c/vUnCom>\u003cvProd>1000.00\u003c/vProd>\u003cvUnComLiq>72.75\u003c/vUnComLiq>\u003cvProdLiq>700.00\u003c/vProdLiq>\u003ccEANTrib>SEM GTIN\u003c/cEANTrib>\u003cuTrib>UN\u003c/uTrib>\u003cqTrib>10.0000\u003c/qTrib>\u003cvUnTrib>100.0000000000\u003c/vUnTrib>\u003cindTot>1\u003c/indTot>\u003c/prod>\n\u003cimposto>\u003cICMS>\u003cICMS00>\u003corig>0\u003c/orig>\u003cCST>00\u003c/CST>\u003cmodBC>3\u003c/modBC>\u003cvBC>1000.00\u003c/vBC>\u003cpICMS>18.00\u003c/pICMS>\u003cvICMS>180.00\u003c/vICMS>\u003c/ICMS00>\u003c/ICMS>\n\u003cPIS>\u003cPISAliq>\u003cCST>01\u003c/CST>\u003cvBC>1000.00\u003c/vBC>\u003cpPIS>1.65\u003c/pPIS>\u003cvPIS>16.50\u003c/vPIS>\u003c/PISAliq>\u003c/PIS>\u003cCOFINS>\u003cCOFINSAliq>\u003cCST>01\u003c/CST>\u003cvBC>1000.00\u003c/vBC>\u003cpCOFINS>7.60\u003c/pCOFINS>\u003cvCOFINS>76.00\u003c/vCOFINS>\u003c/COFINSAliq>\u003c/COFINS>\n\u003cIBSCBS>\u003cCST>000\u003c/CST>\u003ccClassTrib>200001\u003c/cClassTrib>\u003cgIBSCBS>\u003cvBC>727.50\u003c/vBC>\u003cgIBSUF>\u003cpIBSUF>0.1000\u003c/pIBSUF>\u003cgDevTrib>\u003cvDevTrib>0.00\u003c/vDevTrib>\u003c/gDevTrib>\u003cvIBSUF>0.80\u003c/vIBSUF>\u003c/gIBSUF>\u003cgIBSMun>\u003cpIBSMun>0.0000\u003c/pIBSMun>\u003cvIBSMun>0.00\u003c/vIBSMun>\u003c/gIBSMun>\u003cvIBS>0.80\u003c/vIBS>\u003cgCBS>\u003cpCBS>0.8000\u003c/pCBS>\u003cvCBS>5.82\u003c/vCBS>\u003c/gCBS>\u003c/gIBSCBS>\u003c/IBSCBS>\u003c/imposto>\n\u003cvItem>1000.00\u003c/vItem>\u003c/det>\u003cdet nItem=\"2\">\u003cprod>\u003ccProd>P2\u003c/cProd>\u003ccEAN>SEM GTIN\u003c/cEAN>\u003cxProd>BOMBA HIDRAULICA\u003c/xProd>\u003cNCM>84819090\u003c/NCM>\u003cCFOP>5102\u003c/CFOP>\u003cuCom>UN\u003c/uCom>\u003cqCom>5.0000\u003c/qCom>\u003cvUnCom>100.0000000000\u003c/vUnCom>\u003cvProd>500.00\u003c/vProd>\u003cvProdLiq>363.75\u003c/vProdLiq>\u003ccEANTrib>SEM GTIN\u003c/cEANTrib>\u003cuTrib>UN\u003c/uTrib>\u003cqTrib>5.0000\u003c/qTrib>\u003cvUnTrib>100.0000000000\u003c/vUnTrib>\u003cindTot>1\u003c/indTot>\u003c/prod>\n\u003cimposto>\u003cICMS>\u003cICMS00>\u003corig>0\u003c/orig>\u003cCST>00\u003c/CST>\u003cmodBC>3\u003c/modBC>\u003cvBC>500.00\u003c/vBC>\u003cpICMS>18.00\u003c/pICMS>\u003cvICMS>90.00\u003c/vICMS>\u003c/ICMS00>\u003c/ICMS>\u003cIPI>\u003ccEnq>999\u003c/cEnq>\u003cIPITrib>\u003cCST>50\u003c/CST>\u003cvBC>500.00\u003c/vBC>\u003cpIPI>10.00\u003c/pIPI>\u003cvIPI>50.00\u003c/vIPI>\u003c/IPITrib>\u003c/IPI>\n\u003cPIS>\u003cPISAliq>\u003cCST>01\u003c/CST>\u003cvBC>500.00\u003c/vBC>\u003cpPIS>1.65\u003c/pPIS>\u003cvPIS>8.25\u003c/vPIS>\u003c/PISAliq>\u003c/PIS>\u003cCOFINS>\u003cCOFINSAliq>\u003cCST>01\u003c/CST>\u003cvBC>500.00\u003c/vBC>\u003cpCOFINS>7.60\u003c/pCOFINS>\u003cvCOFINS>38.00\u003c/vCOFINS>\u003c/COFINSAliq>\u003c/COFINS>\n\u003cIBSCBS>\u003cCST>000\u003c/CST>\u003ccClassTrib>000001\u003c/cClassTrib>\u003cgIBSCBS>\u003cvBC>3,63.75\u003c/vBC>\u003cgIBSUF>\u003cpIBSUF>0.1000\u003c/pIBSUF>\u003cvIBSUF>0.36\u003c/vIBSUF>\u003c/gIBSUF>\u003cgIBSMun>\u003cpIBSMun>0.0000\u003c/pIBSMun>\u003cvIBSMun>0.00\u003c/vIBSMun>\u003c/gIBSMun>\u003cvIBS>0.36\u003c/vIBS>\u003cgCBS>\u003cpCBS>0.9000\u003c/pCBS>\u003cvCBS>3.27\u003c/vCBS>\u003c/gCBS>\u003c/gIBSCBS>\u003c/IBSCBS>\u003c/imposto>\n\u003cvItem>600.00\u003c/vItem>\u003c/det>\n\u003ctotal>\u003cICMSTot>\u003cvBC>1500.00\u003c/vBC>\u003cvICMS>270.00\u003c/vICMS>\u003cvICMSDeson>0.00\u003c/vICMSDeson>\u003cvFCP>0.00\u003c/vFCP>\u003cvBCST>0.00\u003c/vBCST>\u003cvST>0.00\u003c/vST>\u003cvFCPST>0.00\u003c/vFCPST>\u003cvFCPSTRet>0.00\u003c/vFCPSTRet>\u003cvProd>1500.00\u003c/vProd>\u003cvFrete>0.00\u003c/vFrete>\u003cvSeg>0.00\u003c/vSeg>\u003cvDesc>0.00\u003c/vDesc>\u003cvII>0.00\u003c/vII>\u003cvIPI>50.00\u003c/vIPI>\u003cvIPIDevol>0.00\u003c/vIPIDevol>\u003cvPIS>24.75\u003c/vPIS>\u003cvCOFINS>114.00\u003c/vCOFINS>\u003cvOutro>0.00\u003c/vOutro>\u003cvNF>1600.00\u003c/vNF>\u003c/ICMSTot>\n\u003cISTot>\u003cvIS>10.00\u003c/vIS>\u003c/ISTot>\n\u003cIBSCBSTot>\u003cvBCIBSCBS>1091.25\u003c/vBCIBSCBS>\u003cgIBS>\u003cgIBSUF>\u003cvDif>0.00\u003c/vDif>\u003cvDevTrib>0.00\u003c/vDevTrib>\u003cvIBSUF>1.50\u003c/vIBSUF>\u003c/gIBSUF>\u003cgIBSMun>\u003cvDif>0.00\u003c/vDif>\u003cvDevTrib>0.00\u003c/vDevTrib>\u003cvIBSMun>0.00\u003c/vIBSMun>\u003c/gIBSMun>\u003cvIBS>1.09\u003c/vIBS>\u003cvCredPres>0.00\u003c/vCredPres>\u003cvCredPresCondSus>0.00\u003c/vCredPresCondSus>\u003c/gIBS>\u003cgCBS>\u003cvDif>0.00\u003c/vDif>\u003cvDevTrib>0.00\u003c/vDevTrib>\u003cvCBS>9.82\u003c/vCBS>\u003cvCredPres>0.00\u003c/vCredPres>\u003cvCredPresCondSus>0.00\u003c/vCredPresCondSus>\u003c/gCBS>\u003c/IBSCBSTot>\n\u003cvNFTot>1550.00\u003c/vNFTot>\u003cvProdLiqTot>1000.00\u003c/vProdLiqTot>\n\u003c/total>\n\u003ctransp>\u003cmodFrete>0\u003c/modFrete>\u003c/transp>\n\u003cpag>\u003cdetPag>\u003ctPag>15\u003c/tPag>\u003cvPag>1550.00\u003c/vPag>\u003c/detPag>\u003c/pag>\n\u003c/infNFe>\n\u003c/NFe>\n\u003cprotNFe versao=\"4.00\">\u003cinfProt>\u003ctpAmb>2\u003c/tpAmb>\u003cverAplic>SP_NFE_PL009\u003c/verAplic>\u003cchNFe>35261211222333000181550010000012341123456785\u003c/chNFe>\u003cdhRecbto>2026-12-01T10:00:05-03:00\u003c/dhRecbto>\u003cnProt>135260000000001\u003c/nProt>\u003ccStat>100\u003c/cStat>\u003cxMotivo>Autorizado o uso da NF-e\u003c/xMotivo>\u003c/infProt>\u003c/protNFe>\n\u003c/nfeProc>";
+(function () {
+  'use strict';
+  var root = document.getElementById('sapbr-nfv');
+  if (!root) return;
+  var $ = function (s) { return root.querySelector(s); };
+  var results = $('.nfv-results');
+  var input = $('.nfv-input');
+  var drop = $('.nfv-drop');
+  var all = [];
+  var SEV = { erro: 'Rejeição', futura: 'Impl. futura', alerta: 'Alerta', info: 'Info' };
+  var fmt = NFeRTC.fmt;
+  $('.nfv-ver').textContent = NFeRTC.VERSION;
+
+  var I18N = {
+    pt: {
+      title: 'Validador de XML NF-e · Reforma Tributária',
+      sub: 'Envie o XML da NF-e ou NFC-e (com ou sem protocolo) e veja as rejeições previstas para IBS, CBS e IS, o valor líquido e os totais, com a prévia do novo quadro do DANFE.',
+      drop1: 'Arraste os arquivos XML aqui', drop2: 'ou clique para selecionar (vários arquivos de uma vez são aceitos)',
+      paste: 'Colar XML', sample: 'Carregar exemplo com erros', clear: 'Limpar resultados', validatePaste: 'Validar XML colado',
+      pastePh: 'Cole aqui o conteúdo do XML (NFe ou nfeProc)',
+      privacy: '<b>Privacidade:</b> o XML é lido no seu navegador. Nenhum dado é enviado a servidor.',
+      foot1: '<b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar.',
+      foot2: 'Fora do escopo: validação contra o XSD oficial, assinatura digital, regras que dependem do banco de dados da SEFAZ e indicadores das tabelas de CST/cClassTrib/cCredPres (ind_gRed, ind_gDif, ind_gTribRegular etc.). A conferência CST x cClassTrib é estrutural (três primeiros dígitos). Ferramenta de apoio, sem valor fiscal: a autorização é sempre da SEFAZ.',
+      sev: { erro: 'Rejeição', futura: 'Impl. futura', alerta: 'Alerta', info: 'Info' },
+      big: 'Arquivo maior que 20 MB.', unread: 'Não foi possível ler o arquivo.', unexpected: 'Erro inesperado ao validar: ', pasted: 'XML colado',
+      vBad: function (n) { return n + (n > 1 ? ' rejeições encontradas' : ' rejeição encontrada'); },
+      vWarn: function (n) { return 'Sem rejeições vigentes · ' + n + (n > 1 ? ' pontos' : ' ponto') + ' de atenção'; },
+      vOk: 'Nenhuma ocorrência nas regras verificadas',
+      kKey: 'Chave de acesso', kMod: 'Modelo / Série / Número', kEmi: 'Emissão', kAmb: 'Ambiente', prod: 'Produção', hom: 'Homologação', kFin: 'Finalidade',
+      deb: 'débito', cred: 'crédito', kEmit: 'Emitente', kDest: 'Destinatário', kItens: 'Itens', kTot: 'vNFTot (com IBS/CBS/IS)', kProt: 'Protocolo', noProt: 'sem protocolo',
+      tF: 'Ocorrências', tT: 'Conferência de totais', tD: 'Prévia DANFE · NT 2026.010', tR: 'Regras verificadas',
+      csv: 'Baixar CSV', copy: 'Copiar resumo', copied: 'Copiado',
+      none: function (n) { return 'Nenhuma ocorrência nas ' + n + ' regras aplicáveis a este XML.'; },
+      hType: 'Tipo', hRule: 'Regra', hItem: 'Item', hDesc: 'Descrição', found: 'Encontrado:', expected: 'Esperado:',
+      hField: 'Campo', hXml: 'No XML', hSum: 'Soma dos itens', hStatus: 'Status', diverge: 'Diverge',
+      dEmit: 'Identificação do emitente (campos novos)', dCrt: 'Código do Regime Tributário', dReg: 'Tipo de regime de apuração IBS/CBS', dRes: 'campo reservado (NT futura)',
+      dTot: 'Total do IBS / CBS / IS (novo bloco)', dCBS: 'Valor da CBS', dUF: 'Valor do IBS UF', dMun: 'Valor do IBS Município', dIS: 'Valor do Imposto Seletivo',
+      dM1: 'IBS monofásico', dM2: 'CBS monofásica', dM3: 'IBS mono. por retenção', dM4: 'CBS mono. por retenção',
+      dItems: 'Dados dos produtos / serviços', dH: ['Item / Descrição', 'CST / CFOP', 'Qtd / Un', 'Vlr total', 'Bases de cálculo', 'Alíquotas', 'Valor dos tributos'],
+      dLeg: 'Campos em destaque são novos na NT 2026.010 (DANFE retrato, produção em 01/12/2026). * alíquota efetiva (pAliqEfet), impressa quando o grupo gRed é informado (redução de alíquota ou compra governamental). Campos sem informação no XML não devem ser impressos.',
+      rLeg: 'Regras aplicáveis a este XML. Verde: sem ocorrência. Vermelho: com ocorrência.',
+      calc: 'Calculadora da Reforma Tributária'
+    },
+    en: {
+      title: 'NF-e XML Validator · Brazil Tax Reform',
+      sub: 'Upload an NF-e or NFC-e XML (with or without the authorization protocol) to see the expected SEFAZ rejections for IBS, CBS and IS, the net value fields and totals, plus a preview of the new DANFE tax block.',
+      drop1: 'Drop XML files here', drop2: 'or click to select (multiple files are accepted)',
+      paste: 'Paste XML', sample: 'Load sample with errors', clear: 'Clear results', validatePaste: 'Validate pasted XML',
+      pastePh: 'Paste the XML content here (NFe or nfeProc)',
+      privacy: '<b>Privacy:</b> the XML is read in your browser. No data is sent to any server.',
+      foot1: '<b>How to read the result.</b> <b>Rejection</b>: validation rule in force that blocks authorization. <b>Future</b>: published rule not yet in production or with a scheduled start date. <b>Warning</b>: simplified check or one that depends on an external table. <b>Info</b>: item only SEFAZ can confirm.',
+      foot2: 'Out of scope: validation against the official XSD, digital signature, rules that depend on the SEFAZ database, and indicators from the CST/cClassTrib/cCredPres tables (ind_gRed, ind_gDif, ind_gTribRegular, etc.). The CST x cClassTrib check is structural (first three digits). Support tool with no fiscal validity: authorization always comes from SEFAZ. Rule descriptions keep the official SEFAZ wording in Portuguese.',
+      sev: { erro: 'Rejection', futura: 'Future', alerta: 'Warning', info: 'Info' },
+      big: 'File larger than 20 MB.', unread: 'Could not read the file.', unexpected: 'Unexpected error while validating: ', pasted: 'Pasted XML',
+      vBad: function (n) { return n + (n > 1 ? ' rejections found' : ' rejection found'); },
+      vWarn: function (n) { return 'No rejections in force · ' + n + (n > 1 ? ' items' : ' item') + ' to review'; },
+      vOk: 'No issues in the rules checked',
+      kKey: 'Access key', kMod: 'Model / Series / Number', kEmi: 'Issue date', kAmb: 'Environment', prod: 'Production', hom: 'Test (homologação)', kFin: 'Purpose (finNFe)',
+      deb: 'debit', cred: 'credit', kEmit: 'Issuer', kDest: 'Recipient', kItens: 'Items', kTot: 'vNFTot (incl. IBS/CBS/IS)', kProt: 'Protocol', noProt: 'no protocol',
+      tF: 'Findings', tT: 'Totals check', tD: 'DANFE preview · NT 2026.010', tR: 'Rules checked',
+      csv: 'Download CSV', copy: 'Copy summary', copied: 'Copied',
+      none: function (n) { return 'No issues in the ' + n + ' rules that apply to this XML.'; },
+      hType: 'Type', hRule: 'Rule', hItem: 'Item', hDesc: 'Description', found: 'Found:', expected: 'Expected:',
+      hField: 'Field', hXml: 'In XML', hSum: 'Sum of items', hStatus: 'Status', diverge: 'Mismatch',
+      dEmit: 'Issuer identification (new fields)', dCrt: 'Tax regime code (CRT)', dReg: 'IBS/CBS assessment regime type', dRes: 'reserved field (future NT)',
+      dTot: 'IBS / CBS / IS totals (new block)', dCBS: 'CBS amount', dUF: 'State IBS amount', dMun: 'Municipal IBS amount', dIS: 'Selective Tax (IS) amount',
+      dM1: 'Single-phase IBS', dM2: 'Single-phase CBS', dM3: 'Single-phase IBS withheld', dM4: 'Single-phase CBS withheld',
+      dItems: 'Products / services', dH: ['Item / Description', 'CST / CFOP', 'Qty / Unit', 'Total', 'Tax bases', 'Rates', 'Tax amounts'],
+      dLeg: 'Highlighted fields are new in NT 2026.010 (portrait DANFE, production on 12/01/2026). * effective rate (pAliqEfet), printed when the gRed group is present (rate reduction or government purchase). Fields with no data in the XML must not be printed.',
+      rLeg: 'Rules that apply to this XML. Green: no issue. Red: issue found.',
+      calc: 'Tax Reform Calculator'
+    }
+  };
+  var lang = 'pt';
+  try { var sv = localStorage.getItem('sapbr-nfv-lang'); if (sv === 'en' || sv === 'pt') lang = sv; else if (/^en/i.test(navigator.language || '') && !/^pt/i.test(navigator.language || '')) lang = 'en'; } catch (e) {}
+  function T(k) { return I18N[lang][k]; }
+  function applyLang() {
+    root.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+    root.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = T(el.getAttribute('data-i18n-html')); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph'))); });
+    root.querySelectorAll('.nfv-lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    root.setAttribute('lang', lang === 'en' ? 'en' : 'pt-BR');
+    SEV = T('sev');
+    results.innerHTML = '';
+    all.forEach(function (r) { render(r); });
+  }
+  root.querySelectorAll('.nfv-lang button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('sapbr-nfv-lang', lang); } catch (e) {} applyLang(); });
+  });
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  drop.addEventListener('click', function () { input.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', function () { handleFiles(input.files); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files); });
+  $('.nfv-toggle-paste').addEventListener('click', function () { $('.nfv-paste-wrap').classList.toggle('nfv-hidden'); });
+  $('.nfv-validate-paste').addEventListener('click', function () {
+    var txt = $('.nfv-paste').value.trim();
+    if (txt) run(txt, T('pasted'));
+  });
+  $('.nfv-sample').addEventListener('click', function () { run(window.NFeRTC_SAMPLE || '', 'exemplo-com-erros.xml'); });
+  $('.nfv-clear').addEventListener('click', function () { results.innerHTML = ''; all = []; $('.nfv-clear').classList.add('nfv-hidden'); });
+
+  function handleFiles(list) {
+    Array.prototype.forEach.call(list, function (f) {
+      if (f.size > 20 * 1024 * 1024) { renderError(f.name, T('big')); return; }
+      var r = new FileReader();
+      r.onload = function () { run(String(r.result), f.name); };
+      r.onerror = function () { renderError(f.name, T('unread')); };
+      r.readAsText(f, 'UTF-8');
+    });
+  }
+
+  function run(text, name) {
+    var res;
+    try { res = NFeRTC.validate(text, name); }
+    catch (e) { renderError(name, T('unexpected') + e.message); return; }
+    all.push(res);
+    render(res);
+    $('.nfv-clear').classList.remove('nfv-hidden');
+  }
+
+  function renderError(name, msg) {
+    var d = document.createElement('div');
+    d.className = 'nfv-card';
+    d.innerHTML = '<div class="nfv-card-h"><span class="nfv-file">' + esc(name) + '</span><span class="nfv-verdict v-bad">' + esc(msg) + '</span></div>';
+    results.insertBefore(d, results.firstChild);
+  }
+
+  function verdict(c) {
+    if (c.erro) return '<span class="nfv-verdict v-bad">' + T('vBad')(c.erro) + '</span>';
+    if (c.futura || c.alerta) return '<span class="nfv-verdict v-warn">' + T('vWarn')(c.futura + c.alerta) + '</span>';
+    return '<span class="nfv-verdict v-ok">' + T('vOk') + '</span>';
+  }
+
+  function cell(k, v, w) { return '<div class="cell' + (w ? ' wide' : '') + '"><span class="k">' + esc(k) + '</span><span class="v">' + (v === null || v === undefined || v === '' ? '-' : esc(v)) + '</span></div>'; }
+
+  function render(r) {
+    var card = document.createElement('div');
+    card.className = 'nfv-card';
+    var i = r.info || {};
+    var c = r.counts;
+    var h = '<div class="nfv-card-h"><span class="nfv-file">' + esc(r.file) + '</span>' + verdict(c) + '<div class="nfv-chips">';
+    ['erro', 'futura', 'alerta', 'info'].forEach(function (s) { h += '<button type="button" class="chip c-' + s + '" data-sev="' + s + '" aria-pressed="true">' + SEV[s] + ': ' + c[s] + '</button>'; });
+    h += '</div></div>';
+    if (i.chave !== undefined) {
+      var dh = i.dhEmi ? i.dhEmi.substr(8, 2) + '/' + i.dhEmi.substr(5, 2) + '/' + i.dhEmi.substr(0, 4) + ' ' + i.dhEmi.substr(11, 5) : '';
+      var tipo = i.finDesc + (i.tpNFDebito ? ' · ' + T('deb') + ' ' + i.tpNFDebito : '') + (i.tpNFCredito ? ' · ' + T('cred') + ' ' + i.tpNFCredito : '');
+      h += '<div class="nfv-grid">' + cell(T('kKey'), (i.chave || '').replace(/(.{4})/g, '$1 ').trim(), true) + cell(T('kMod'), (i.mod || '') + ' / ' + (i.serie || '') + ' / ' + (i.nNF || '')) +
+        cell(T('kEmi'), dh) + cell(T('kAmb'), i.tpAmb === '1' ? T('prod') : i.tpAmb === '2' ? T('hom') : i.tpAmb) + cell(T('kFin'), (i.finNFe || '') + ' - ' + tipo) +
+        cell(T('kEmit'), (i.emit || '') + ' · ' + (i.emitDoc || '') + ' · ' + (i.emitUF || '')) + cell('CRT', i.crt) + cell(T('kDest'), (i.dest || '') + (i.destDoc ? ' · ' + i.destDoc : '')) +
+        cell(T('kItens'), i.nItens) + cell('vNF', fmt(i.vNF)) + cell(T('kTot'), i.vNFTot === null ? '-' : fmt(i.vNFTot)) + cell(T('kProt'), i.autorizada ? 'cStat ' + i.cStatProt : T('noProt')) + '</div>';
+    }
+    var tabs = [['f', T('tF') + ' (' + r.findings.length + ')']];
+    if (r.totals && r.totals.length) tabs.push(['t', T('tT')]);
+    if (r.danfe) tabs.push(['d', T('tD')]);
+    tabs.push(['r', T('tR') + ' (' + r.rulesRun.length + ')']);
+    h += '<div class="nfv-tabs" role="tablist">' + tabs.map(function (t, ix) { return '<button type="button" role="tab" class="nfv-tab" data-tab="' + t[0] + '" aria-selected="' + (ix === 0) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="nfv-panel" data-panel="f">' + findingsHtml(r) + '</div>';
+    if (r.totals && r.totals.length) h += '<div class="nfv-panel nfv-hidden" data-panel="t">' + totalsHtml(r) + '</div>';
+    if (r.danfe) h += '<div class="nfv-panel nfv-hidden" data-panel="d">' + danfeHtml(r.danfe) + '</div>';
+    h += '<div class="nfv-panel nfv-hidden" data-panel="r">' + rulesHtml(r) + '</div>';
+    card.innerHTML = h;
+    results.insertBefore(card, results.firstChild);
+
+    card.querySelectorAll('.nfv-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        card.querySelectorAll('.nfv-tab').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        card.querySelectorAll('.nfv-panel').forEach(function (p) { p.classList.toggle('nfv-hidden', p.getAttribute('data-panel') !== b.getAttribute('data-tab')); });
+      });
+    });
+    card.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', !on);
+        card.querySelectorAll('tr[data-sev="' + b.getAttribute('data-sev') + '"]').forEach(function (tr) { tr.classList.toggle('nfv-hidden', !on); });
+      });
+    });
+    var csv = card.querySelector('.nfv-csv');
+    if (csv) csv.addEventListener('click', function () { downloadCsv(r); });
+    var cp = card.querySelector('.nfv-copy');
+    if (cp) cp.addEventListener('click', function () {
+      var txt = r.findings.map(function (f) { return '[' + SEV[f.sev] + '] ' + f.rule + (f.cStat ? ' (' + f.cStat + ')' : '') + (f.nItem ? ' item ' + f.nItem : '') + ': ' + f.msg + (f.found ? ' | ' + T('found') + ' ' + f.found : '') + (f.expected ? ' | ' + T('expected') + ' ' + f.expected : ''); }).join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(r.file + '\n' + txt).then(function () { cp.textContent = T('copied'); setTimeout(function () { cp.textContent = T('copy'); }, 1500); });
+    });
+  }
+
+  function findingsHtml(r) {
+    var h = '<div class="nfv-toolbar"><button type="button" class="nfv-btn ghost nfv-csv">' + T('csv') + '</button><button type="button" class="nfv-btn ghost nfv-copy">' + T('copy') + '</button></div>';
+    if (!r.findings.length) return h + '<div class="empty">' + T('none')(r.rulesRun.length) + '</div>';
+    h += '<table class="nfv-t"><thead><tr><th>' + T('hType') + '</th><th>' + T('hRule') + '</th><th>cStat</th><th>' + T('hItem') + '</th><th>' + T('hDesc') + '</th></tr></thead><tbody>';
+    r.findings.forEach(function (f) {
+      h += '<tr data-sev="' + f.sev + '"><td><span class="sev c-' + f.sev + '">' + SEV[f.sev] + '</span></td><td class="rule">' + esc(f.rule) + '</td><td class="rule">' + esc(f.cStat) + '</td><td class="num">' + esc(f.nItem) + '</td><td>' + esc(f.msg);
+      if (f.found || f.expected) h += '<div class="fx">' + (f.found ? '<b>' + T('found') + '</b> ' + esc(f.found) + ' ' : '') + (f.expected ? '&nbsp; <b>' + T('expected') + '</b> ' + esc(f.expected) : '') + '</div>';
+      if (f.note) h += '<div class="note">' + esc(f.note) + '</div>';
+      if (f.path) h += '<span class="path">' + esc(f.path) + '</span>';
+      h += '<span class="src">' + esc(f.source) + '</span></td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+
+  function totalsHtml(r) {
+    var h = '<table class="nfv-t"><thead><tr><th>' + T('hRule') + '</th><th>' + T('hField') + '</th><th style="text-align:right">' + T('hXml') + '</th><th style="text-align:right">' + T('hSum') + '</th><th>' + T('hStatus') + '</th></tr></thead><tbody>';
+    r.totals.forEach(function (t) {
+      h += '<tr><td class="rule">' + esc(t.rule) + '</td><td>' + esc(t.label) + '</td><td class="num">' + (t.xml === null ? '-' : fmt(t.xml)) + '</td><td class="num">' + fmt(t.calc) + '</td><td>' + (t.ok ? '<span class="ok">OK</span>' : '<span class="bad">' + T('diverge') + '</span>') + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+
+  function aliq(a) { if (!a || a.v === null || a.v === undefined) return '-'; return '<span class="' + (a.efet ? 'efet' : '') + '">' + fmt(a.v, 2) + '%' + (a.efet ? '*' : '') + '</span>'; }
+  function dc(k, v, isNew) { return '<div class="cell' + (isNew ? ' new' : '') + '"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>'; }
+
+  function danfeHtml(d) {
+    var TT = d.totals; var H = T('dH');
+    var h = '<div class="danfe">';
+    h += '<div class="sec">' + T('dEmit') + '</div><div class="row">' + dc(T('dCrt'), esc(d.crtDesc || d.crt || '-'), true) + dc(T('dReg'), '<i>' + T('dRes') + '</i>', true) + '</div>';
+    h += '<div class="sec">' + T('dTot') + '</div><div class="row">' + dc(T('dCBS'), fmt(TT.vCBS), true) + dc(T('dUF'), fmt(TT.vIBSUF), true) + dc(T('dMun'), fmt(TT.vIBSMun), true) + dc(T('dIS'), fmt(TT.vIS), true) + '</div>';
+    if (TT.hasMono) h += '<div class="row">' + dc(T('dM1'), fmt(TT.vIBSMono), true) + dc(T('dM2'), fmt(TT.vCBSMono), true) + dc(T('dM3'), fmt(TT.vIBSMonoReten), true) + dc(T('dM4'), fmt(TT.vCBSMonoReten), true) + '</div>';
+    h += '<div class="sec">' + T('dItems') + '</div><table class="nfv-t items"><thead><tr><th>' + H[0] + '</th><th>' + H[1] + '</th><th>' + H[2] + '</th><th style="text-align:right">' + H[3] + '</th><th>' + H[4] + '</th><th>' + H[5] + '</th><th>' + H[6] + '</th></tr></thead><tbody>';
+    d.items.forEach(function (it) {
+      h += '<tr><td><b>' + esc(it.nItem) + '</b> ' + esc(it.xProd) + '<br><span class="src">NCM ' + esc(it.NCM || '-') + ' · cClassTrib ' + esc(it.cClassTrib || '-') + '</span></td>' +
+        '<td>CST ' + esc(it.CST || '-') + '<br>CFOP ' + esc(it.CFOP || '-') + '</td>' +
+        '<td>' + fmt(it.qCom, 4) + '<br>' + esc(it.uCom || '') + '</td><td class="num">' + fmt(it.vProd) + '</td>' +
+        '<td>ICMS ' + fmt(it.bcICMS) + '<br><span class="efet">IBS/CBS ' + fmt(it.bcIBSCBS) + '</span><br>IS ' + fmt(it.bcIS) + '<br>IPI ' + fmt(it.bcIPI) + '</td>' +
+        '<td>ICMS ' + (it.pICMS === null ? '-' : fmt(it.pICMS) + '%') + ' / CBS ' + aliq(it.aCBS) + '<br>IBS UF ' + aliq(it.aUF) + ' / IPI ' + (it.pIPI === null ? '-' : fmt(it.pIPI) + '%') + '<br>IBS Mun ' + aliq(it.aMun) + ' / IS ' + (it.pIS === null ? '-' : fmt(it.pIS) + '%') + '</td>' +
+        '<td>ICMS ' + fmt(it.vICMS) + ' / CBS ' + fmt(it.vCBS) + '<br>IBS UF ' + fmt(it.vIBSUF) + ' / IPI ' + fmt(it.vIPI) + '<br>IBS Mun ' + fmt(it.vIBSMun) + ' / IS ' + fmt(it.vIS) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p class="legend">' + T('dLeg') + '</p>';
+    return h;
+  }
+
+  function rulesHtml(r) {
+    var failed = {};
+    r.findings.forEach(function (f) { failed[f.rule] = 1; });
+    return '<p class="legend" style="margin-top:0">' + T('rLeg') + '</p><div class="rules-list">' +
+      r.rulesRun.map(function (x) { return '<span class="' + (failed[x] ? 'f' : '') + '">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }
+
+  function downloadCsv(r) {
+    var rows = [lang === 'en' ? ['file', 'access_key', 'type', 'rule', 'cStat', 'item', 'description', 'found', 'expected', 'path', 'source', 'note'] : ['arquivo', 'chave', 'tipo', 'regra', 'cStat', 'item', 'descricao', 'encontrado', 'esperado', 'caminho', 'fonte', 'observacao']];
+    r.findings.forEach(function (f) { rows.push([r.file, r.info.chave || '', SEV[f.sev], f.rule, f.cStat, f.nItem, f.msg, f.found, f.expected, f.path, f.source, f.note]); });
+    var csv = '﻿' + rows.map(function (row) { return row.map(function (v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = (r.file || 'nfe').replace(/\.xml$/i, '') + '-validacao.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  applyLang();
+})();
+</script>
+</body>
+</html>
