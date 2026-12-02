@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,7 +110,7 @@
 <div id="sapbr-nfv">
   <div class="nfv-head">
     <a class="nfv-logo" href="https://sapbr.com" aria-label="SAPBR Technologies"><img src="https://sapbrazil.wordpress.com/wp-content/uploads/2026/11/image-1.png?w=300" alt="SAPBR Technologies" width="152" height="48"></a>
-    <div class="nfv-lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <div class="nfv-lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="en" aria-pressed="true">EN</button></div>
     <h2 class="nfv-title" data-i18n="title">Validador de XML NF-e · Reforma Tributária</h2>
     <p class="nfv-sub" data-i18n="sub">Envie o XML da NF-e ou NFC-e (com ou sem protocolo) e veja as rejeições previstas para IBS, CBS e IS, o valor líquido e os totais, com a prévia do novo quadro do DANFE.</p>
     <ul class="nfv-nts">
@@ -1550,8 +1550,12 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       calc: 'Tax Reform Calculator'
     }
   };
-  var lang = 'pt';
-  try { var sv = localStorage.getItem('sapbr-nfv-lang'); if (sv === 'en' || sv === 'pt') lang = sv; else if (/^en/i.test(navigator.language || '') && !/^pt/i.test(navigator.language || '')) lang = 'en'; } catch (e) {}
+  var lang = 'en';
+  try {
+    var qp = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    var sv = localStorage.getItem('sapbr-nfv-lang-v2');
+    if (qp === 'en' || qp === 'pt') lang = qp; else if (sv === 'en' || sv === 'pt') lang = sv;
+  } catch (e) {}
   function T(k) { return I18N[lang][k]; }
   function applyLang() {
     root.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
@@ -1564,7 +1568,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     all.forEach(function (r) { render(r); });
   }
   root.querySelectorAll('.nfv-lang button').forEach(function (b) {
-    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('sapbr-nfv-lang', lang); } catch (e) {} applyLang(); });
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('sapbr-nfv-lang-v2', lang); } catch (e) {} applyLang(); });
   });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
