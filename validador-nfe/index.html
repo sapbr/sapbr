@@ -92,6 +92,14 @@
 #sapbr-nfv .nfv-lang button{font-family:inherit;font-weight:700;font-size:.8rem;border:0;background:#fff;color:var(--muted);padding:5px 10px;cursor:pointer}
 #sapbr-nfv .nfv-lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 #sapbr-nfv h2.nfv-title{padding-right:90px}
+#sapbr-nfv .nfv-ref{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;font-size:.85rem}
+#sapbr-nfv .nfv-ref-l{font-weight:700}
+#sapbr-nfv .nfv-ref-b{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+#sapbr-nfv .nfv-ref-b button{font-family:inherit;font-weight:700;font-size:.8rem;border:0;border-right:1px solid var(--rule);background:#fff;color:var(--muted);padding:5px 12px;cursor:pointer}
+#sapbr-nfv .nfv-ref-b button:last-child{border-right:0}
+#sapbr-nfv .nfv-ref-b button[aria-pressed=true]{background:var(--ink);color:#fff}
+#sapbr-nfv .nfv-ref-h{color:var(--muted);font-size:.78rem}
+#sapbr-nfv .nfv-sim{background:#FFFBEA;border:1px solid #E8D48A;border-radius:4px;padding:8px 12px;font-size:.82rem;margin:12px 16px 0}
 #sapbr-nfv .nfv-grid .cell.wide{grid-column:span 2}
 @media (max-width:520px){#sapbr-nfv .nfv-grid .cell.wide{grid-column:auto}}
 </style>
@@ -119,6 +127,11 @@
     <button type="button" class="nfv-btn ghost nfv-clear nfv-hidden" data-i18n="clear">Limpar resultados</button>
     <span class="nfv-privacy" data-i18n-html="privacy"><b>Privacidade:</b> o XML é lido no seu navegador. Nenhum dado é enviado a servidor.</span>
   </div>
+  <div class="nfv-ref" role="group" aria-label="Ano de referência">
+    <span class="nfv-ref-l" data-i18n="refLbl">Ano de referência das regras</span>
+    <div class="nfv-ref-b"><button type="button" data-ref="" aria-pressed="true" data-i18n="refAuto">Conforme dhEmi</button><button type="button" data-ref="2026" aria-pressed="false">2026</button><button type="button" data-ref="2027" aria-pressed="false">2027</button></div>
+    <span class="nfv-ref-h" data-i18n="refHelp">Simule as regras de 2027 em um XML gerado hoje. A SEFAZ sempre valida pelo dhEmi real.</span>
+  </div>
   <div class="nfv-paste-wrap nfv-hidden">
     <textarea class="nfv-paste" spellcheck="false" data-i18n-ph="pastePh" placeholder="Cole aqui o conteúdo do XML (NFe ou nfeProc)"></textarea>
     <div class="nfv-actions"><button type="button" class="nfv-btn nfv-validate-paste" data-i18n="validatePaste">Validar XML colado</button></div>
@@ -127,7 +140,7 @@
   <div class="nfv-results" aria-live="polite"></div>
 
   <div class="nfv-foot">
-    <p data-i18n-html="foot1"><b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar.</p>
+    <p data-i18n-html="foot1"><b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar. Regras <b>RT-</b> conferem a legislação de transição (base do ICMS, PIS/COFINS, IPI, alíquota da CBS) e não são regras de validação da SEFAZ.</p>
     <p data-i18n="foot2">Fora do escopo: validação contra o XSD oficial, assinatura digital, regras que dependem do banco de dados da SEFAZ e indicadores das tabelas de CST/cClassTrib/cCredPres (ind_gRed, ind_gDif, ind_gTribRegular etc.). A conferência CST x cClassTrib é estrutural (três primeiros dígitos). Ferramenta de apoio, sem valor fiscal: a autorização é sempre da SEFAZ.</p>
     <p>SAPBR Technologies · <a href="https://sapbr.com">sapbr.com</a> · <a href="https://sapbr.github.io/sapbr/" data-i18n="calc">Calculadora da Reforma Tributária</a> · v<span class="nfv-ver"></span></p>
   </div>
@@ -140,7 +153,7 @@
 var NFeRTC = (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var NS = 'http://www.portalfiscal.inf.br/nfe';
 
   /* ---------- helpers DOM (funcionam no browser e no xmldom) ---------- */
@@ -349,11 +362,24 @@ var NFeRTC = (function () {
 
     var X = buildModel(infNFe);
     ctx.X = X;
+    // Ano de referência: simula as regras de outro ano sem alterar o dhEmi do XML
+    X.realYear = X.year;
+    X.refDate = X.dhEmi ? X.dhEmi.substr(0, 10) : '';
+    X.simulated = false;
+    var ry = Number(env.refYear) || null;
+    if (ry && X.year && ry !== X.year) {
+      X.year = ry;
+      X.refDate = ry + (X.dhEmi ? X.dhEmi.substr(4, 6) : '-01-01');
+      X.simulated = true;
+      ctx.run('SIM-01');
+      ctx.add('info', 'SIM-01', '', 'Simulação: regras do ano de referência ' + ry + ' aplicadas a um XML emitido em ' + X.realYear + '.', { found: 'dhEmi ' + X.dhEmi, expected: 'regras de ' + ry + ' (mesmo dia/mês)', source: 'Validador sapbr', note: 'A SEFAZ valida sempre pelo dhEmi real. Use a simulação para testar cálculo e montagem do XML antes da virada do ano; a chave de acesso (AAMM) continua conferida contra o dhEmi real.' });
+    }
     ctx.info = {
       chave: X.key, mod: X.mod, serie: X.serie, nNF: X.nNF, dhEmi: X.dhEmi, tpAmb: X.tpAmb, finNFe: X.finNFe,
       finDesc: FIN[X.finNFe] || '', tpNF: X.tpNF, tpNFDebito: X.tpNFDebito, tpNFCredito: X.tpNFCredito,
       emit: X.emitNome, emitDoc: X.emitDoc, emitUF: X.emitUF, crt: X.crt, dest: X.destNome, destDoc: X.destDoc,
-      nItens: X.items.length, autorizada: !!X.prot, cStatProt: X.protStat, vNF: X.vNF, vNFTot: X.vNFTot
+      nItens: X.items.length, autorizada: !!X.prot, cStatProt: X.protStat, vNF: X.vNF, vNFTot: X.vNFTot,
+      refYear: X.year, realYear: X.realYear, simulated: X.simulated
     };
 
     checkKey(ctx, X);
@@ -363,6 +389,7 @@ var NFeRTC = (function () {
     checkGroupCE(ctx, X);
     X.items.forEach(function (it) { checkItem(ctx, X, it); });
     checkCrossItems(ctx, X);
+    checkTransition(ctx, X);
     checkTotals(ctx, X);
     ctx.danfe = buildDanfe(X);
     return finish(ctx);
@@ -810,7 +837,7 @@ var NFeRTC = (function () {
     if (m55 && (deb === '06' || X.tpOperGov === '4') && !it.ICMSPrev) {
       ctx.run('NB01-30');
       var startNB = X.tpAmb === '2' ? '2027-02-01' : '2027-03-01';
-      var sev = (X.dhEmi && X.dhEmi.substr(0, 10) >= startNB) ? 'erro' : 'futura';
+      var sev = (X.refDate && X.refDate >= startNB) ? 'erro' : 'futura';
       ctx.add(sev, 'NB01-30', '1281', 'Grupo do ICMS Previsto no Pagamento Antecipado não informado.', o({ source: s8, note: 'Vigência: homologação 01/02/2027, produção 01/03/2027.', path: pathOf(it.imp || it.det) + '/ICMS' }));
     }
     // LA01-30
@@ -836,7 +863,7 @@ var NFeRTC = (function () {
     if (it.IS) checkIS(ctx, X, it, o);
     // IBSCBS
     if (!it.IBSCBS) {
-      if (X.crt === '3' && X.dhEmi && X.dhEmi.substr(0, 10) >= '2026-07-01') {
+      if (X.crt === '3' && X.refDate && X.refDate >= '2026-07-01') {
         var refOld = false;
         if (fin === '4' || fin === '2') {
           var keys = X.nfref.map(function (r) { return t(r, 'refNFe'); }).filter(Boolean);
@@ -1228,6 +1255,58 @@ var NFeRTC = (function () {
   }
 
   /* ---------- totais ---------- */
+  /* ---------- transição 2026/2027 (legislação, não regra de validação da SEFAZ) ---------- */
+  function checkTransition(ctx, X) {
+    var Y = X.year, src = 'Transição RTC (LC 214/2025)';
+    if (!Y) return;
+    X.items.forEach(function (it) {
+      var o = { nItem: it.nItem, path: pathOf(it.det), source: src };
+      var po = function (extra) { var b = {}; for (var k in o) b[k] = o[k]; for (var k2 in extra) b[k2] = extra[k2]; return b; };
+      var trib = r2(z(it.vIBS) + z(it.vCBS));
+      // Base do ICMS x IBS/CBS (somente ICMS00 por dentro, sem redução)
+      var g = it.icmsG;
+      if (g && g.localName === 'ICMS00' && it.gIBSCBS && trib > 0) {
+        var bcI = n(g, 'vBC');
+        var op = r2(z(it.vProd) + z(it.vFrete) + z(it.vSeg) + z(it.vOutro) - z(it.vDesc));
+        var opIPI = r2(op + z(it.vIPI));
+        var incl = bcI !== null && (!diff(bcI, r2(op + trib), 0.01) || !diff(bcI, r2(opIPI + trib), 0.01));
+        var excl = bcI !== null && (!diff(bcI, op, 0.01) || !diff(bcI, opIPI, 0.01));
+        if (Y <= 2026) {
+          ctx.run('RT-ICMSBC-26');
+          if (incl) ctx.add('alerta', 'RT-ICMSBC-26', '', 'Base do ICMS inclui IBS/CBS em ' + Y + ' (ano de teste: os novos tributos não integram a base do ICMS).', po({ found: fmt(bcI), expected: fmt(op) + (z(it.vIPI) ? ' ou ' + fmt(opIPI) + ' (com IPI)' : ''), path: pathOf(g) + '/vBC', note: 'Diferença = vIBS + vCBS (' + fmt(trib) + '). Com ICMS por dentro, o ICMS também sai a maior. Verifique o procedimento de cálculo/gross-up do ERP.' }));
+        } else if (Y <= 2032) {
+          ctx.run('RT-ICMSBC-27');
+          if (excl && !incl) ctx.add('info', 'RT-ICMSBC-27', '', 'Base do ICMS não inclui IBS/CBS em ' + Y + '.', po({ found: fmt(bcI), expected: fmt(r2(op + trib)) + ' (com IBS/CBS, entendimento da Sefaz-SP e da Sefa-PR)', path: pathOf(g) + '/vBC', note: 'Tema com divergência entre estados e decisões judiciais. Confirme o entendimento da UF do emitente e a posição da empresa.' }));
+        }
+      }
+      if (Y >= 2027) {
+        // PIS/COFINS extintos
+        ctx.run('RT-PISCOF-27');
+        var pisEl = d1(it.det, 'PIS'), cofEl = d1(it.det, 'COFINS');
+        var vP = pisEl ? sumDesc(pisEl, 'vPIS') : 0, vC = cofEl ? sumDesc(cofEl, 'vCOFINS') : 0;
+        if (vP > 0 || vC > 0) ctx.add('alerta', 'RT-PISCOF-27', '', 'PIS/COFINS destacados em ' + Y + ' (contribuições extintas a partir de 2027, substituídas pela CBS).', po({ found: 'vPIS ' + fmt(vP) + ' / vCOFINS ' + fmt(vC), expected: '0,00', path: pathOf(pisEl || cofEl || it.det) }));
+        else if (pisEl || cofEl) ctx.add('info', 'RT-PISCOF-27', '', 'Grupos PIS/COFINS informados em ' + Y + ' sem valor.', po({ note: 'Confirme no leiaute vigente em 2027 se os grupos continuam obrigatórios (CST de não incidência) ou devem ser omitidos.', path: pathOf(pisEl || cofEl) }));
+        // CBS com alíquota de teste
+        var pC = n(it.gCBS, 'pCBS');
+        if (it.gCBS && pC !== null && !it.gTribRegular && !ch(it.gCBS, 'gRed')) {
+          ctx.run('RT-CBS-27');
+          if (pC > 0 && pC <= 1) ctx.add('alerta', 'RT-CBS-27', '', 'Alíquota da CBS de ' + fmt(pC, 4) + '% em ' + Y + ': parece a alíquota de teste de 2026.', po({ found: pC + '%', expected: 'alíquota de referência da CBS de ' + Y + ' (resolução do Senado)', path: pathOf(it.gCBS) + '/pCBS', note: 'Em 2027 a CBS passa a ser cobrada com alíquota cheia. Confira a vigência das condições/alíquotas no ERP.' }));
+        }
+        // IPI zerado (exceto ZFM)
+        if (z(it.vIPI) > 0) {
+          ctx.run('RT-IPI-27');
+          ctx.add('alerta', 'RT-IPI-27', '', 'IPI destacado em ' + Y + ' (alíquotas zeradas a partir de 2027, exceto produtos com industrialização incentivada na ZFM).', po({ found: fmt(it.vIPI), path: pathOf(it.det) + '/imposto/IPI' }));
+        }
+      }
+    });
+    // texto de dispensa de 2026 no infCpl
+    if (Y >= 2027) {
+      var cpl = t(X.inf, 'infAdic/infCpl') || '';
+      ctx.run('RT-INFCPL-27');
+      if (/ADCT[^|]{0,20}art\.?\s*12[56]/i.test(cpl)) ctx.add('alerta', 'RT-INFCPL-27', '', 'Informações complementares citam dispositivo do ADCT do regime de teste de 2026.', { found: (cpl.match(/[^|]*ADCT[^|]*/i) || [''])[0].trim(), path: 'infAdic/infCpl', source: src, note: 'Revise o texto legal impresso para as operações de ' + Y + '.' });
+    }
+  }
+
   function checkTotals(ctx, X) {
     var T = X.IBSCBSTot, Y = X.year, items = X.items, s8 = 'NT 2026.008 v1.01';
     var cmp = [];
@@ -1249,8 +1328,11 @@ var NFeRTC = (function () {
       var vServ = n(X.total, 'ISSQNtot/vServ');
       var base = z(n(tt, 'vProd')) - z(n(tt, 'vDesc')) - deson + z(n(tt, 'vST')) + z(n(tt, 'vFCPST')) + z(n(tt, 'vFrete')) + z(n(tt, 'vSeg')) + z(n(tt, 'vOutro')) + z(n(tt, 'vII')) + z(n(tt, 'vIPI')) + z(n(tt, 'vIPIDevol')) + z(vServ) + pisst + cofst;
       var v1 = r2(base), v2 = r2(base + z(n(tt, 'vICMSMonoReten')));
-      if (X.vNF !== null && diff(X.vNF, v1, 0.01) && diff(X.vNF, v2, 0.01))
-        ctx.add('erro', 'W16-VNF', '610', 'Total da NF (vNF) difere do somatório dos valores que o compõem.', { found: fmt(X.vNF), expected: fmt(v1) + (v2 !== v1 ? ' ou ' + fmt(v2) + ' (com vICMSMonoReten)' : ''), source: 'MOC 7.0 (W16)', path: 'total/ICMSTot/vNF', note: 'vNF = vProd - vDesc - vICMSDeson(indDeduzDeson=1) + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ (+ PIS/COFINS ST se indSoma=1).' });
+      if (X.vNF !== null && diff(X.vNF, v1, 0.01) && diff(X.vNF, v2, 0.01)) {
+        var tribRTC = r2(sum(items.map(function (i) { return z(i.vIBS) + z(i.vCBS) + z(i.vIS); })));
+        var hint = tribRTC > 0 && !diff(X.vNF, r2(v1 + tribRTC), 0.01) ? ' A diferença (' + fmt(tribRTC) + ') é igual a vIBS + vCBS + vIS: os novos tributos não compõem o vNF' + (Y >= 2027 ? '; em ' + Y + ' o total com IBS/CBS/IS vai para vNFTot.' : ' (em 2026 são apenas destacados). Verifique se o ERP somou IBS/CBS no total da NF.') : '';
+        ctx.add('erro', 'W16-VNF', '610', 'Total da NF (vNF) difere do somatório dos valores que o compõem.', { found: fmt(X.vNF), expected: fmt(v1) + (v2 !== v1 ? ' ou ' + fmt(v2) + ' (com vICMSMonoReten)' : ''), source: 'MOC 7.0 (W16)', path: 'total/ICMSTot/vNF', note: 'vNF = vProd - vDesc - vICMSDeson(indDeduzDeson=1) + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ (+ PIS/COFINS ST se indSoma=1).' + hint });
+      }
     }
     // NT 2026.008 - vProdLiqTot
     var liqItems = items.filter(function (i) { return i.hasvProdLiq; });
@@ -1390,13 +1472,15 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       paste: 'Colar XML', sample: 'Carregar exemplo com erros', clear: 'Limpar resultados', validatePaste: 'Validar XML colado',
       pastePh: 'Cole aqui o conteúdo do XML (NFe ou nfeProc)',
       privacy: '<b>Privacidade:</b> o XML é lido no seu navegador. Nenhum dado é enviado a servidor.',
-      foot1: '<b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar.',
+      foot1: '<b>Como ler o resultado.</b> <b>Rejeição</b>: regra de validação vigente que impede a autorização. <b>Impl. futura</b>: regra publicada, ainda sem data em produção ou com vigência agendada. <b>Alerta</b>: verificação simplificada ou que depende de tabela externa. <b>Info</b>: ponto que só a SEFAZ consegue confirmar. Regras <b>RT-</b> conferem a legislação de transição (base do ICMS, PIS/COFINS, IPI, alíquota da CBS) e não são regras de validação da SEFAZ.',
       foot2: 'Fora do escopo: validação contra o XSD oficial, assinatura digital, regras que dependem do banco de dados da SEFAZ e indicadores das tabelas de CST/cClassTrib/cCredPres (ind_gRed, ind_gDif, ind_gTribRegular etc.). A conferência CST x cClassTrib é estrutural (três primeiros dígitos). Ferramenta de apoio, sem valor fiscal: a autorização é sempre da SEFAZ.',
       sev: { erro: 'Rejeição', futura: 'Impl. futura', alerta: 'Alerta', info: 'Info' },
       big: 'Arquivo maior que 20 MB.', unread: 'Não foi possível ler o arquivo.', unexpected: 'Erro inesperado ao validar: ', pasted: 'XML colado',
       vBad: function (n) { return n + (n > 1 ? ' rejeições encontradas' : ' rejeição encontrada'); },
       vWarn: function (n) { return 'Sem rejeições vigentes · ' + n + (n > 1 ? ' pontos' : ' ponto') + ' de atenção'; },
       vOk: 'Nenhuma ocorrência nas regras verificadas',
+      refLbl: 'Ano de referência das regras', refAuto: 'Conforme dhEmi', refHelp: 'Simule as regras de 2027 em um XML gerado hoje. A SEFAZ sempre valida pelo dhEmi real.',
+      sim: function (ry, y) { return '<b>Simulação ' + ry + ':</b> XML emitido em ' + y + ', validado com as regras de ' + ry + ' (alíquotas, vItem/vNFTot, base do ICMS, PIS/COFINS, IPI). Resultado sem efeito para a SEFAZ.'; },
       kKey: 'Chave de acesso', kMod: 'Modelo / Série / Número', kEmi: 'Emissão', kAmb: 'Ambiente', prod: 'Produção', hom: 'Homologação', kFin: 'Finalidade',
       deb: 'débito', cred: 'crédito', kEmit: 'Emitente', kDest: 'Destinatário', kItens: 'Itens', kTot: 'vNFTot (com IBS/CBS/IS)', kProt: 'Protocolo', noProt: 'sem protocolo',
       tF: 'Ocorrências', tT: 'Conferência de totais', tD: 'Prévia DANFE · NT 2026.010', tR: 'Regras verificadas',
@@ -1419,13 +1503,15 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
       paste: 'Paste XML', sample: 'Load sample with errors', clear: 'Clear results', validatePaste: 'Validate pasted XML',
       pastePh: 'Paste the XML content here (NFe or nfeProc)',
       privacy: '<b>Privacy:</b> the XML is read in your browser. No data is sent to any server.',
-      foot1: '<b>How to read the result.</b> <b>Rejection</b>: validation rule in force that blocks authorization. <b>Future</b>: published rule not yet in production or with a scheduled start date. <b>Warning</b>: simplified check or one that depends on an external table. <b>Info</b>: item only SEFAZ can confirm.',
+      foot1: '<b>How to read the result.</b> <b>Rejection</b>: validation rule in force that blocks authorization. <b>Future</b>: published rule not yet in production or with a scheduled start date. <b>Warning</b>: simplified check or one that depends on an external table. <b>Info</b>: item only SEFAZ can confirm. <b>RT-</b> rules check the transition legislation (ICMS base, PIS/COFINS, IPI, CBS rate) and are not SEFAZ validation rules.',
       foot2: 'Out of scope: validation against the official XSD, digital signature, rules that depend on the SEFAZ database, and indicators from the CST/cClassTrib/cCredPres tables (ind_gRed, ind_gDif, ind_gTribRegular, etc.). The CST x cClassTrib check is structural (first three digits). Support tool with no fiscal validity: authorization always comes from SEFAZ. Rule descriptions keep the official SEFAZ wording in Portuguese.',
       sev: { erro: 'Rejection', futura: 'Future', alerta: 'Warning', info: 'Info' },
       big: 'File larger than 20 MB.', unread: 'Could not read the file.', unexpected: 'Unexpected error while validating: ', pasted: 'Pasted XML',
       vBad: function (n) { return n + (n > 1 ? ' rejections found' : ' rejection found'); },
       vWarn: function (n) { return 'No rejections in force · ' + n + (n > 1 ? ' items' : ' item') + ' to review'; },
       vOk: 'No issues in the rules checked',
+      refLbl: 'Rules reference year', refAuto: 'Per dhEmi', refHelp: 'Simulate the 2027 rules on an XML generated today. SEFAZ always validates by the actual dhEmi.',
+      sim: function (ry, y) { return '<b>' + ry + ' simulation:</b> XML issued in ' + y + ', validated with the ' + ry + ' rules (rates, vItem/vNFTot, ICMS base, PIS/COFINS, IPI). Has no effect at SEFAZ.'; },
       kKey: 'Access key', kMod: 'Model / Series / Number', kEmi: 'Issue date', kAmb: 'Environment', prod: 'Production', hom: 'Test (homologação)', kFin: 'Purpose (finNFe)',
       deb: 'debit', cred: 'credit', kEmit: 'Issuer', kDest: 'Recipient', kItens: 'Items', kTot: 'vNFTot (incl. IBS/CBS/IS)', kProt: 'Protocol', noProt: 'no protocol',
       tF: 'Findings', tT: 'Totals check', tD: 'DANFE preview · NT 2026.010', tR: 'Rules checked',
@@ -1473,6 +1559,22 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
     if (txt) run(txt, T('pasted'));
   });
   $('.nfv-sample').addEventListener('click', function () { run(window.NFeRTC_SAMPLE || '', 'exemplo-com-erros.xml'); });
+  var refYear = null;
+  try { var rv = localStorage.getItem('sapbr-nfv-ref'); if (rv === '2026' || rv === '2027') refYear = Number(rv); } catch (e) {}
+  function applyRef() {
+    root.querySelectorAll('.nfv-ref-b button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-ref') || null) === (refYear ? String(refYear) : null))); });
+  }
+  applyRef();
+  root.querySelectorAll('.nfv-ref-b button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      refYear = Number(b.getAttribute('data-ref')) || null;
+      try { localStorage.setItem('sapbr-nfv-ref', refYear ? String(refYear) : ''); } catch (e) {}
+      applyRef();
+      var srcs = all.map(function (r) { return r._src; }).filter(Boolean);
+      all = []; results.innerHTML = '';
+      srcs.forEach(function (s) { run(s.text, s.name); });
+    });
+  });
   $('.nfv-clear').addEventListener('click', function () { results.innerHTML = ''; all = []; $('.nfv-clear').classList.add('nfv-hidden'); });
 
   function handleFiles(list) {
@@ -1487,8 +1589,9 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
 
   function run(text, name) {
     var res;
-    try { res = NFeRTC.validate(text, name); }
+    try { res = NFeRTC.validate(text, name, { refYear: refYear }); }
     catch (e) { renderError(name, T('unexpected') + e.message); return; }
+    res._src = { text: text, name: name };
     all.push(res);
     render(res);
     $('.nfv-clear').classList.remove('nfv-hidden');
@@ -1525,6 +1628,7 @@ window.NFeRTC_SAMPLE = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cn
         cell(T('kEmit'), (i.emit || '') + ' · ' + (i.emitDoc || '') + ' · ' + (i.emitUF || '')) + cell('CRT', i.crt) + cell(T('kDest'), (i.dest || '') + (i.destDoc ? ' · ' + i.destDoc : '')) +
         cell(T('kItens'), i.nItens) + cell('vNF', fmt(i.vNF)) + cell(T('kTot'), i.vNFTot === null ? '-' : fmt(i.vNFTot)) + cell(T('kProt'), i.autorizada ? 'cStat ' + i.cStatProt : T('noProt')) + '</div>';
     }
+    if (i.simulated) h += '<div class="nfv-sim">' + T('sim')(i.refYear, i.realYear) + '</div>';
     var tabs = [['f', T('tF') + ' (' + r.findings.length + ')']];
     if (r.totals && r.totals.length) tabs.push(['t', T('tT')]);
     if (r.danfe) tabs.push(['d', T('tD')]);
