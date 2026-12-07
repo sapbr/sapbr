@@ -113,7 +113,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0
 #editor input.desc { min-width: 190px; }
 #editor select { padding: 4px; max-width: 260px; }
 #editor select.ct { min-width: 220px; }
-#editor select.bad { border-color: var(--warn); background: var(--warn-soft); }
+#editor select.bad, #editor input.bad { border-color: var(--warn); background: var(--warn-soft); }
 .ncmtag { font-size: 10px; color: var(--warn); font-weight: 700; }
 .del { padding: 3px 8px; font-size: 12px; color: var(--bad); }
 .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
@@ -286,7 +286,7 @@ const I18N = {
     chA: "Apuração do período", chT: "Tributos por espécie nas saídas",
     products: "Produtos", productsSub: "Valores unitários em R$ (total = quantidade × valor unitário), alíquotas em %. Deixe a venda em branco para usar o markup. As cClassTrib vinculadas ao NCM aparecem primeiro.", add: "Adicionar produto", tpl: "Baixar modelo Excel", imp: "Importar Excel", toastImp: "{n} produtos importados.", toastImpWarn: "{n} produtos importados. {w} cClassTrib não encontrada(s) foram trocadas por 000001: confira a coluna cClassTrib.", toastImpErr: "Não foi possível ler a planilha. Use o modelo Excel da calculadora.", toastImpEmpty: "Nenhum produto encontrado na planilha.", toastXlsxErr: "Não foi possível carregar o leitor de Excel. Verifique a conexão.",
     desc: "Descrição", qty: "Qtd", buy: "Valor unit. compra", sell: "Valor unit. venda", ativ: "Atividade SN", ativT: "Usado só no Simples Nacional. Indica em qual anexo da LC 123 entra a receita do item, o que define a alíquota de CBS/IBS dentro do Simples (pCBSSN/pIBSSN). 01 = revenda de mercadorias ou venda de mercadorias industrializadas pelo contribuinte (Anexo I), o caso mais comum para produtos. 03 = venda de mercadorias com industrialização incentivada na ZFM (Anexo II). Os demais códigos são para serviços. Códigos da tabela oficial da Receita Federal.", remove: "Remover", seletivo: "Sujeito ao Imposto Seletivo", cfH: "Cons. final", zfmH: "IPI 2027+ (ZFM)", cfL: "Venda para consumidor final (uso/consumo, ativo ou não contribuinte): o IPI entra na base do ICMS", zfmL: "Produto com industrialização incentivada na ZFM: o IPI continua sendo cobrado a partir de 2027",
-    grpNcm: "Vinculadas ao NCM", grpAll: "Todas as cClassTrib vigentes", ncmWarn: "NCM não vinculado a esta cClassTrib na tabela oficial (REG-011)",
+    grpNcm: "Vinculadas ao NCM", grpAll: "Todas as cClassTrib vigentes", ncmWarn: "NCM não vinculado a esta cClassTrib na tabela oficial (REG-011)", ipiOut: "{item} (NCM {ncm}): fora da lista de produtos com alíquota positiva de IPI mantida; a alíquota esperada a partir de 2027 é 0%, informado {aliq}%. {efeito}", ipiIn: "{item} (NCM {ncm}): na lista de produtos com alíquota positiva de IPI mantida, a alíquota esperada a partir de 2027 é {esperada}; informado {aliq}%.", ipiZfm: "{item} (NCM {ncm}): mantém IPI de {aliq}% a partir de 2027; marque IPI 2027+ (ZFM) para a calculadora cobrar o IPI em {ano}.", ipiEffZero: "Em {ano} a calculadora usa 0% (o % informado vale só para o sistema atual).", ipiEffKeep: "Como IPI 2027+ (ZFM) está marcado, a calculadora mantém {aliq}% em {ano}.", ipiOr: " ou ", ipiOther: "0% sem o Ex", ipiTipOut: "Fora da lista de alíquota positiva mantida: IPI esperado 0% a partir de 2027", ipiTipIn: "Na lista de alíquota positiva mantida: IPI esperado {esperada} a partir de 2027",
     detail: "Memória de cálculo por produto", tabIn: "Entradas", tabOut: "Saídas", cols: "Colunas", colsClose: "Fechar", themeDark: "Tema escuro", themeLight: "Tema claro", themeT: "Alterna entre o tema claro e o escuro, independente do tema do navegador.", colsTitle: "Colunas exibidas", colsHint: "Marque para exibir, use as setas para mudar a ordem e edite o nome do cabeçalho (em branco volta ao nome padrão).", colsAll: "Mostrar todas", colsReset: "Restaurar padrão", colsUp: "Subir", colsDown: "Descer", colQtd: "Qtd", colUnit: "Valor unitário", colBruto: "Total da NF (com IPI)", colCbsIbs: "CBS + IBS", colIbs: "IBS total", howTitle: "Como o cálculo é feito",
     aCur: "Sistema atual", bRef: "Reforma em {ano}", aSN: "Dentro do Simples Nacional", bRR: "IBS/CBS por fora (regime regular)",
     lgCur: "Sistema atual", lgRef: "Reforma", lgSN: "Simples Nacional", lgRR: "Regime regular",
@@ -320,7 +320,7 @@ const I18N = {
       "Tabelas e fórmulas da base oficial da Receita Federal: cClassTrib, CST, percentual de redução por tributo, vínculo NCM × cClassTrib, NCM sujeitos ao Imposto Seletivo e tabelas do Simples Nacional.",
       "Regime regular: base = valor − ICMS − PIS − COFINS + IS. Alíquota efetiva = alíquota × (1 − redução da cClassTrib), pela fórmula do tratamento tributário oficial. Tributo = base × alíquota efetiva, arredondado em 2 casas (meio para o par, como a API).",
       "PIS/COFINS: sobre o valor sem o ICMS (Tema 69 do STF) quando a opção estiver ligada. Em 2026, com a opção de CBS/IBS estatístico ligada, os valores são destacados mas não somam ao total da nota nem ao resultado, como no SAP; a base de CBS/IBS segue a base unificada oficial (valor − ICMS − PIS − COFINS).",
-      "IPI: por fora, sobre o valor do produto, e não integra a base de CBS/IBS. Na venda para consumidor final (uso/consumo, ativo ou não contribuinte) o IPI entra na base do ICMS (CF art. 155, §2º, XI; LC 87/96 art. 13, §2º). A partir de 2027 o IPI tem alíquota zero, exceto para produtos com industrialização incentivada na ZFM (ADCT art. 126, III, a; LC 214/2025 art. 454): marque IPI 2027+ (ZFM) para manter a alíquota informada.",
+      "IPI: por fora, sobre o valor do produto, e não integra a base de CBS/IBS. Na venda para consumidor final (uso/consumo, ativo ou não contribuinte) o IPI entra na base do ICMS (CF art. 155, §2º, XI; LC 87/96 art. 13, §2º). A partir de 2027 o IPI tem alíquota zero, exceto para produtos com industrialização incentivada na ZFM (ADCT art. 126, III, a; LC 214/2025 art. 454): marque IPI 2027+ (ZFM) para manter a alíquota informada. Com o NCM informado, a calculadora confere a alíquota de IPI com a lista oficial de produtos com alíquota positiva mantida: fora da lista o esperado é 0%; na lista, a alíquota da lista. Divergências geram aviso, mas o cálculo segue com o valor digitado.",
       "Créditos: IBS/CBS das compras quando a cClassTrib permite apropriação pelo adquirente; o IS não gera crédito. Transição: PIS/COFINS só em 2026; ICMS integral até 2028 e reduzido a 90%, 80%, 70% e 60% de 2029 a 2032 (EC 132/2023). A partir de 2027 o valor líquido é mantido e o ICMS (por dentro) é recalculado sobre o novo preço sem PIS/COFINS: ICMS = (base líquida + IS + CBS/IBS) ÷ (1 − alíquota do ano) × alíquota do ano. Com a opção Manter o preço atual, o valor do produto não muda e a base de CBS/IBS passa a ser o valor menos o ICMS. CBS/IBS entram na base do ICMS quando a opção do entendimento SEFAZ-SP está ligada (padrão); a LC 227/2026 incluiu expressamente só o IS, e a questão está em disputa judicial.",
       "Simples Nacional: receita bruta do item × fator do tipo de receita (tpRBSN da cClassTrib) × alíquota efetiva do anexo da atividade. O destino devido ou pendente segue a tabela oficial de regimes. A comparação mostra o mesmo mix com IBS/CBS por fora, no regime regular.",
       "Fora do escopo: tributação monofásica de combustíveis, compras governamentais, diferimento parcial e regimes específicos. Simulação ilustrativa; não substitui a calculadora oficial nem parecer fiscal."
@@ -343,7 +343,7 @@ const I18N = {
     chA: "Tax assessment for the period", chT: "Taxes on sales by type",
     products: "Products", productsSub: "Unit values in BRL (R$) (total = quantity × unit value), rates in %. Leave the sales value blank to use the markup. cClassTrib codes linked to the NCM are listed first.", add: "Add product", tpl: "Download Excel template", imp: "Import Excel", toastImp: "{n} products imported.", toastImpWarn: "{n} products imported. {w} unknown cClassTrib code(s) were replaced with 000001: check the cClassTrib column.", toastImpErr: "Could not read the spreadsheet. Use the calculator's Excel template.", toastImpEmpty: "No products found in the spreadsheet.", toastXlsxErr: "Could not load the Excel reader. Check your connection.",
     desc: "Description", qty: "Qty", buy: "Unit purchase value", sell: "Unit sales value", ativ: "SN activity", ativT: "Used only under the Simples Nacional. Sets which annex of LC 123 the item's revenue falls under, which defines the CBS/IBS rate inside Simples (pCBSSN/pIBSSN). 01 = resale of goods or sale of goods manufactured by the taxpayer (Annex I), the most common case for products. 03 = sale of goods with incentivized industrialization in the Manaus Free Trade Zone (Annex II). The other codes are for services. Codes from the Receita Federal's official table.", remove: "Remove", seletivo: "Subject to the Selective Tax", cfH: "Final consumer", zfmH: "IPI 2027+ (ZFM)", cfL: "Sale to a final consumer (use/consumption, fixed asset or non-taxpayer): IPI is included in the ICMS base", zfmL: "Product with incentivized industrialization in the Manaus Free Trade Zone: IPI is still charged from 2027",
-    grpNcm: "Linked to the NCM", grpAll: "All cClassTrib in force", ncmWarn: "NCM not linked to this cClassTrib in the official table (REG-011)",
+    grpNcm: "Linked to the NCM", grpAll: "All cClassTrib in force", ncmWarn: "NCM not linked to this cClassTrib in the official table (REG-011)", ipiOut: "{item} (NCM {ncm}): not on the list of products that keep a positive IPI rate; the expected rate from 2027 is 0%, entered {aliq}%. {efeito}", ipiIn: "{item} (NCM {ncm}): on the list of products that keep a positive IPI rate, the expected rate from 2027 is {esperada}; entered {aliq}%.", ipiZfm: "{item} (NCM {ncm}): keeps IPI at {aliq}% from 2027; tick IPI 2027+ (ZFM) for the calculator to charge IPI in {ano}.", ipiEffZero: "In {ano} the calculator uses 0% (the rate entered applies only to the current system).", ipiEffKeep: "Since IPI 2027+ (ZFM) is ticked, the calculator keeps {aliq}% in {ano}.", ipiOr: " or ", ipiOther: "0% without the Ex", ipiTipOut: "Not on the list of products that keep a positive rate: expected IPI 0% from 2027", ipiTipIn: "On the list of products that keep a positive rate: expected IPI {esperada} from 2027",
     detail: "Calculation detail by product", tabIn: "Inbound", tabOut: "Outbound", cols: "Columns", colsClose: "Close", themeDark: "Dark theme", themeLight: "Light theme", themeT: "Switches between the light and dark theme, regardless of the browser setting.", colsTitle: "Columns shown", colsHint: "Tick to show, use the arrows to reorder and edit the header name (blank goes back to the default name).", colsAll: "Show all", colsReset: "Reset to default", colsUp: "Move up", colsDown: "Move down", colQtd: "Qty", colUnit: "Unit value", colBruto: "Invoice total (with IPI)", colCbsIbs: "CBS + IBS", colIbs: "Total IBS", howTitle: "How it calculates",
     aCur: "Current system", bRef: "Tax Reform in {ano}", aSN: "Within the Simples Nacional", bRR: "IBS/CBS outside Simples (regular regime)",
     lgCur: "Current system", lgRef: "Reform", lgSN: "Simples Nacional", lgRR: "Regular regime",
@@ -377,7 +377,7 @@ const I18N = {
       "Tables and formulas from the Receita Federal's official database: cClassTrib, CST, reduction percentage per tax, NCM × cClassTrib links, NCMs subject to the Selective Tax and the Simples Nacional tables.",
       "Regular regime: base = value − ICMS − PIS − COFINS + IS. Effective rate = rate × (1 − cClassTrib reduction), using the official tax treatment formula. Tax = base × effective rate, rounded to 2 decimals (half to even, like the API).",
       "PIS/COFINS: on the value net of ICMS (Supreme Court Tema 69) when that option is on. In 2026, with the statistical CBS/IBS option on, the amounts are shown but not added to the invoice total or net tax, as in SAP; the CBS/IBS base follows the official unified base (value − ICMS − PIS − COFINS).",
-      "IPI: charged on top of the product value and not part of the CBS/IBS base. On a sale to a final consumer (use/consumption, fixed asset or non-taxpayer) IPI is included in the ICMS base (Federal Constitution art. 155, par. 2, XI; LC 87/96 art. 13, par. 2). From 2027 IPI rates are zero, except for products with incentivized industrialization in the Manaus Free Trade Zone (ADCT art. 126, III, a; LC 214/2025 art. 454): tick IPI 2027+ (ZFM) to keep the rate entered.",
+      "IPI: charged on top of the product value and not part of the CBS/IBS base. On a sale to a final consumer (use/consumption, fixed asset or non-taxpayer) IPI is included in the ICMS base (Federal Constitution art. 155, par. 2, XI; LC 87/96 art. 13, par. 2). From 2027 IPI rates are zero, except for products with incentivized industrialization in the Manaus Free Trade Zone (ADCT art. 126, III, a; LC 214/2025 art. 454): tick IPI 2027+ (ZFM) to keep the rate entered. When the NCM is filled in, the calculator checks the IPI rate against the official list of products that keep a positive rate: off the list the expected rate is 0%; on the list, the rate on the list. Mismatches raise a warning, but the calculation goes on with the rate entered.",
       "Credits: IBS/CBS on purchases when the cClassTrib allows the buyer to take credit; IS is not creditable. Transition: PIS/COFINS only in 2026; ICMS in full through 2028 and reduced to 90%, 80%, 70% and 60% from 2029 to 2032 (Constitutional Amendment 132/2023). From 2027 the net value is kept and ICMS (charged inside the price) is recalculated on the new price without PIS/COFINS: ICMS = (net base + IS + CBS/IBS) ÷ (1 − the year's rate) × the year's rate. With Keep today's price, the product value does not change and the CBS/IBS base becomes the value minus ICMS. CBS/IBS enter the ICMS base when the SEFAZ-SP option is on (default); LC 227/2026 expressly added only IS, and the issue is being litigated.",
       "Simples Nacional: item gross revenue × revenue-type factor (tpRBSN of the cClassTrib) × effective rate of the activity's annex. Due or pending follows the official regime table. The comparison shows the same mix with IBS/CBS paid outside Simples, under the regular regime.",
       "Out of scope: single-phase fuel taxation, government purchases, partial deferral and special regimes. Illustrative simulation; not a substitute for the official calculator or for tax advice."
@@ -467,6 +467,43 @@ function linkedClasses(ncm, y) {
   return out;
 }
 const restrictedCodes = () => (DATA._restricted ||= new Set(DATA.ncmIbsCbs.map((l) => l.cd)));
+// IPI from 2027: only the products on the official list "Produtos com alíquota positiva mantida" keep a positive rate
+// (incentivized industrialization in the ZFM; ADCT art. 126, III, a; LC 214/2025 art. 454). Every other NCM goes to 0%.
+// [NCM, Ex (blank = the NCM itself), rate %]
+const IPI_MANTIDO = [["21069010","01",8],["34053000","",6.5],["37024421","",9.75],["37031010","",9.75],["37032000","",15],["38140090","",6.5],["39191010","01",15],["39191020","01",15],["39199090","01",15],["39201010","",9.75],["39202090","",9.75],["39203000","",15],["39206900","",9.75],["39232110","",9.75],["39232190","",9.75],["40114000","",15],["40115000","",15],["40132000","",15],["48191000","",15],["84151011","",20],["84151011","01",35],["84159010","",20],["84159010","01",35],["84159020","",20],["84159020","01",35],["84705010","01",15],["84713012","",15],["84713019","",15],["84715010","",15],["84717040","",9.75],["84729010","",15],["84732990","",15],["84733019","",6.5],["84733041","",15],["84733049","",15],["85044010","",5],["85044021","",3.75],["85044021","01",5],["85044029","",5],["85076000","01",15],["85163100","",20],["85165000","",35],["85171300","",15],["85176241","",15],["85176255","01",15],["85176256","",10],["85182100","",15],["85182200","",15],["85219000","01",25],["85285200","",15],["85299020","01",10],["85423221","",3.25],["85423229","",5],["85443000","",6.5],["87112020","",35],["87120010","",7.5],["87141000","01",12],["90283011","",15],["90283021","",9.75],["90328925","",9.75],["95030097","",6.5],["95044000","",10],["96082000","",13],["96131000","",40]];
+const IPI_MAP = IPI_MANTIDO.reduce((m, [n, ex, a]) => ((m[n] ||= []).push({ ex, a }), m), {});
+// Returns null when the IPI rate entered matches what is expected from 2027, otherwise { kind, ... } for the warning.
+// Only checked from 2027 and with an 8-digit NCM; the calculation always goes on with the rate entered.
+function ipiCheck(it, y) {
+  if (y < 2027) return null;
+  const n = String(it.ncm || "").replace(/\D/g, ""); if (n.length !== 8) return null;
+  const aliq = Number(it.ipi) || 0, same = (a, b) => Math.abs(a - b) < 1e-9, list = IPI_MAP[n];
+  if (!list) return same(aliq, 0) ? null : { kind: "out", n, aliq };
+  const allowed = list.map((e) => e.a);
+  if (!list.some((e) => !e.ex)) allowed.push(0); // NCM listed only for an Ex: without the Ex the rate is 0%
+  if (!allowed.some((a) => same(a, aliq))) return { kind: "in", n, aliq, list };
+  if (aliq > 0 && !it.zfm) return { kind: "zfm", n, aliq };
+  return null;
+}
+const fmtNcm = (n) => `${n.slice(0, 4)}.${n.slice(4, 6)}.${n.slice(6)}`;
+const ipiPct = (a) => dec(a, a % 1 ? 2 : 0) + "%";
+const ipiExpected = (list) => {
+  const parts = list.map((e) => (e.ex ? `Ex ${e.ex}: ` : "") + ipiPct(e.a));
+  if (!list.some((e) => !e.ex)) parts.push(T("ipiOther"));
+  return parts.join(T("ipiOr"));
+};
+function ipiMessage(c, it, i, y) {
+  const o = { item: it.descricao ? `"${it.descricao}"` : `Item ${i + 1}`, ncm: fmtNcm(c.n), aliq: dec(c.aliq, c.aliq % 1 ? 2 : 0), ano: y };
+  if (c.kind === "out") return F("ipiOut", { ...o, efeito: it.zfm ? F("ipiEffKeep", o) : F("ipiEffZero", o) });
+  if (c.kind === "in") return F("ipiIn", { ...o, esperada: ipiExpected(c.list) });
+  return F("ipiZfm", o);
+}
+function ipiTip(it, y) {
+  if (y < 2027) return "";
+  const n = String(it.ncm || "").replace(/\D/g, ""); if (n.length !== 8) return "";
+  const list = IPI_MAP[n];
+  return list ? F("ipiTipIn", { esperada: ipiExpected(list) }) : T("ipiTipOut");
+}
 function ncmIsSeletivo(ncm, y) {
   const n = String(ncm || "").replace(/\D/g, ""); if (n.length < 2) return false;
   const dt = dateOf(Math.max(y, 2027));
@@ -722,7 +759,7 @@ const ncmBad = (it) => {
 function rowHtml(it, i) {
   const n = (v) => (v === null || v === undefined || v === "" ? "" : dec(Number(v), Number(v) % 1 ? 2 : 0));
   const ativs = (DATA.simples.atividades || []).filter((a) => vig(a, dateOf(Math.max(params.ano, 2027))));
-  const bad = ncmBad(it);
+  const bad = ncmBad(it), ipiBad = !!ipiCheck(it, params.ano);
   return `<tr data-i="${i}">
     <td><input class="desc" data-k="descricao" value="${esc(it.descricao)}" aria-label="${T("desc")}"></td>
     <td><input data-k="ncm" value="${esc(it.ncm)}" aria-label="NCM" style="min-width:96px">${ncmIsSeletivo(it.ncm, params.ano) ? '<div class="ncmtag">IS</div>' : ""}</td>
@@ -732,7 +769,7 @@ function rowHtml(it, i) {
     <td><input class="n" data-k="icms" inputmode="decimal" value="${n(it.icms)}" aria-label="ICMS %"></td>
     <td><input class="n" data-k="pis" inputmode="decimal" value="${n(it.pis)}" aria-label="PIS %"></td>
     <td><input class="n" data-k="cofins" inputmode="decimal" value="${n(it.cofins)}" aria-label="COFINS %"></td>
-    <td><input class="n" data-k="ipi" inputmode="decimal" value="${n(it.ipi || 0)}" aria-label="IPI %"></td>
+    <td><input class="n${ipiBad ? " bad" : ""}" data-k="ipi" inputmode="decimal" value="${n(it.ipi || 0)}" aria-label="IPI %" title="${esc(ipiTip(it, params.ano))}"></td>
     <td><select class="ct${bad ? " bad" : ""}" data-k="cct" aria-label="cClassTrib" title="${bad ? esc(T("ncmWarn")) : ""}">${ctOptions(it)}</select></td>
     <td><input type="checkbox" data-k="seletivo" ${it.seletivo ? "checked" : ""} aria-label="${T("seletivo")}"></td>
     <td><input type="checkbox" data-k="cf" ${it.cf ? "checked" : ""} aria-label="${T("cfL")}" title="${esc(T("cfL"))}"></td>
@@ -761,6 +798,7 @@ $("editor").addEventListener("input", (e) => {
   }
   if (k === "compra") updatePlaceholders();
   if (k === "cct") { const bad = ncmBad(it); e.target.classList.toggle("bad", bad); e.target.title = bad ? T("ncmWarn") : ""; }
+  if (k === "ipi" || k === "ncm" || k === "zfm") { const f = tr.querySelector('[data-k="ipi"]'); f.classList.toggle("bad", !!ipiCheck(it, params.ano)); f.title = ipiTip(it, params.ano); }
   refresh();
 });
 $("editor").addEventListener("change", (e) => {
@@ -769,6 +807,7 @@ $("editor").addEventListener("change", (e) => {
   const linked = linkedClasses(it.ncm, params.ano);
   if (linked.length && !linked.includes(it.cct)) it.cct = linked[0];
   if (ncmIsSeletivo(it.ncm, params.ano)) it.seletivo = true;
+  if (IPI_MAP[String(it.ncm || "").replace(/\D/g, "")] && Number(it.ipi) > 0) it.zfm = true;
   const tmp = document.createElement("tbody"); tmp.innerHTML = rowHtml(it, i); tr.replaceWith(tmp.firstElementChild);
   updatePlaceholders(); refresh();
 });
@@ -872,6 +911,7 @@ function notices(rep) {
   if (params.regime === "rr" && params.ano >= 2027 && params.ano <= 2032 && params.icmsIbs !== false) msgs.push(T("nIcmsIbs"));
   if (params.regime === "rr" && params.ano >= 2027 && params.keepPrice === true) msgs.push(T("nKeep"));
   if (y >= 2027 && !params.is && items.some((it) => it.seletivo)) msgs.push(T("nIsZero"));
+  items.forEach((it, i) => { const c = ipiCheck(it, y); if (c) msgs.push(ipiMessage(c, it, i, y)); });
   $("notice").innerHTML = msgs.map((m) => `<div>${esc(m)}</div>`).join("");
 }
 
